@@ -1,0 +1,4037 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UMACARDS — Présentation Module ICT 254 TS#2 (ETML Lausanne)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --uma-bg: #0f0e0c;
+    --uma-surface: #141310;
+    --uma-surface-hover: #1c1a16;
+    --uma-visual-bg: #1b1915;
+    --uma-white: #ffffff;
+    --uma-pink: #ff5ca8;
+    --uma-pink-hover: #ff77b7;
+    --uma-on-pink: #0f0e0c;
+    --uma-border: rgba(255, 255, 255, 0.22);
+    --uma-border-strong: rgba(255, 255, 255, 0.38);
+    --uma-ok-bg: #132a1e;
+    --uma-ok-border: #2ecc71;
+    --uma-err-bg: #2e151b;
+    --uma-err-border: #ff5ca8;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0px !important;
+    box-shadow: none !important;
+  }
+
+  html, body {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--uma-bg);
+    color: var(--uma-white);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, .display-font {
+    font-family: 'Big Shoulders Display', sans-serif;
+    text-transform: uppercase;
+    color: var(--uma-white);
+  }
+
+  /* Strict exception: Subscriber pill only */
+  .subscriber-pill {
+    border-radius: 999px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.26em 0.85em;
+    background: var(--uma-pink);
+    color: var(--uma-on-pink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 0.88cqw;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--uma-pink);
+    width: fit-content;
+    white-space: nowrap;
+  }
+
+  .deck-stage {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    container-type: size;
+    background: var(--uma-bg);
+    border: 1px solid var(--uma-border);
+    overflow: hidden;
+  }
+
+  .top-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 0.55cqh;
+    background: var(--uma-pink);
+    transition: width 450ms var(--ease);
+    z-index: 40;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 2.2% 3.6% 7.2%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    background: var(--uma-bg);
+    transition: opacity 260ms var(--ease), visibility 0s linear 260ms;
+  }
+
+  .slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+    transition: opacity 260ms var(--ease), visibility 0s;
+  }
+  .slide.is-underneath {
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 2 !important;
+    transition: none !important;
+  }
+  .slide.is-dragging-in {
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 6 !important;
+    transition: none !important;
+    border-left: 2px solid var(--uma-pink);
+  }
+  .slide.is-dragging-in .anim {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  /* Staggered smooth fade-in */
+  .anim {
+    opacity: 0;
+    transition: opacity 260ms var(--ease);
+  }
+  .slide.is-active .anim { opacity: 1; }
+  .slide.is-active .d1 { transition-delay: 30ms; }
+  .slide.is-active .d2 { transition-delay: 75ms; }
+  .slide.is-active .d3 { transition-delay: 120ms; }
+  .slide.is-active .d4 { transition-delay: 165ms; }
+  .slide.is-active .d5 { transition-delay: 210ms; }
+  .slide.is-active .d6 { transition-delay: 255ms; }
+  .slide.is-active .d7 { transition-delay: 300ms; }
+  .slide.is-active .d8 { transition-delay: 345ms; }
+
+  /* Brand Logo */
+  .uma-logo {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .uma-logo .uma-w { color: var(--uma-white); }
+  .uma-logo .uma-p { color: var(--uma-pink); }
+
+  /* Kicker (01/ LABEL) */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 1.1cqw;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--uma-white);
+  }
+  .kicker .idx { color: var(--uma-pink); }
+
+  .slide-head {
+    margin-bottom: 1.35cqh;
+    padding-bottom: 0.8cqh;
+    border-bottom: 1px solid var(--uma-border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2%;
+    flex-shrink: 0;
+  }
+  .slide-head h2 {
+    font-size: 3.85cqw;
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: 0.04em;
+    margin-top: 0.12em;
+  }
+  .head-meta {
+    font-size: 0.96cqw;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--uma-white);
+    border: 1px solid var(--uma-border-strong);
+    background: var(--uma-surface);
+    padding: 0.42em 0.82em;
+    white-space: nowrap;
+  }
+  .head-meta span { color: var(--uma-pink); }
+
+  /* Surfaces & Cards */
+  .card {
+    background: var(--uma-surface);
+    border: 1px solid var(--uma-border);
+    padding: 1.15cqw 1.35cqw;
+    min-height: 0;
+  }
+  .card h3 {
+    font-size: 2.5cqw;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: 0.04em;
+  }
+  .card p {
+    font-size: 1.24cqw;
+    line-height: 1.44;
+    color: var(--uma-white);
+  }
+
+  .alert-ok {
+    background: var(--uma-ok-bg);
+    border: 1px solid var(--uma-ok-border);
+    color: var(--uma-white);
+    padding: 0.78cqw 1.05cqw;
+    flex-shrink: 0;
+  }
+  .alert-err {
+    background: var(--uma-err-bg);
+    border: 1px solid var(--uma-err-border);
+    color: var(--uma-white);
+    padding: 0.78cqw 1.05cqw;
+    flex-shrink: 0;
+  }
+
+  .badge-pink {
+    display: inline-block;
+    background: var(--uma-pink);
+    color: var(--uma-on-pink);
+    font-weight: 700;
+    font-size: 0.94cqw;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.28em 0.7em;
+    border: 1px solid var(--uma-pink);
+  }
+  .badge-outline {
+    display: inline-block;
+    background: var(--uma-bg);
+    color: var(--uma-white);
+    font-weight: 700;
+    font-size: 0.94cqw;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.28em 0.7em;
+    border: 1px solid var(--uma-border-strong);
+  }
+
+  /* Slide UI Buttons */
+  .btn-uma {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 0.9cqw;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.5em 0.85em;
+    cursor: pointer;
+    border: 1px solid var(--uma-border-strong);
+    background: var(--uma-surface);
+    color: var(--uma-white);
+    transition: background-color 140ms, border-color 140ms, color 140ms, transform 90ms;
+  }
+  .btn-uma:hover, .btn-uma.is-hovered {
+    border-color: var(--uma-pink);
+    color: var(--uma-pink);
+    background: var(--uma-surface-hover);
+  }
+  .btn-uma.is-active {
+    background: var(--uma-pink);
+    color: var(--uma-on-pink);
+    border-color: var(--uma-pink);
+  }
+  .btn-uma.is-active.is-hovered {
+    background: var(--uma-pink-hover);
+    color: var(--uma-on-pink);
+  }
+  .btn-uma.is-pressed {
+    transform: scale(0.95);
+  }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5%; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4%; min-height: 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3%; min-height: 0; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1%; min-height: 0; }
+  .slide > div { min-height: 0; }
+
+  .sep {
+    border: none;
+    height: 1px;
+    background: var(--uma-border);
+    margin: 0.75cqh 0;
+  }
+
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9cqh;
+  }
+  ul.clean li {
+    font-size: 1.22cqw;
+    line-height: 1.4;
+    color: var(--uma-white);
+  }
+  ul.clean li .bullet {
+    color: var(--uma-pink);
+    font-weight: 700;
+    margin-right: 0.45em;
+  }
+
+  /* Tables */
+  table.uma-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.02cqw;
+  }
+  table.uma-table th, table.uma-table td {
+    border: 1px solid var(--uma-border);
+    padding: 0.48em 0.72em;
+    text-align: left;
+    color: var(--uma-white);
+  }
+  table.uma-table th {
+    background: var(--uma-bg);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--uma-pink);
+  }
+  table.uma-table td.num, table.uma-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table.uma-table tr.row-total td {
+    background: var(--uma-surface-hover);
+    border-top: 1px solid var(--uma-pink);
+    font-weight: 700;
+  }
+  table.uma-table tr.row-net td {
+    background: var(--uma-ok-bg);
+    border-color: var(--uma-ok-border);
+    font-weight: 700;
+  }
+
+  /* Visual Frame */
+  .visual-box {
+    background: var(--uma-visual-bg);
+    border: 1px solid var(--uma-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    min-height: 0;
+  }
+  .visual-box img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .visual-box.contain img {
+    object-fit: contain;
+  }
+  .visual-box.fill-top img {
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* Footer (zero buttons) */
+  .footer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 3.6%;
+    right: 3.6%;
+    height: 5.5%;
+    z-index: 30;
+    border-top: 1px solid var(--uma-border);
+    background: var(--uma-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.92cqw;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--uma-white);
+    pointer-events: none;
+  }
+
+  /* Slide 1 Hero */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.98fr;
+    gap: 2.5%;
+    align-items: stretch;
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+  }
+  .hero-title {
+    font-size: 4.5cqw;
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: 0.04em;
+    margin: 0.14em 0 0.2em;
+  }
+  .hero-sub {
+    font-size: 1.24cqw;
+    line-height: 1.44;
+    color: var(--uma-white);
+    max-width: 44ch;
+  }
+  .hero-showcase {
+    background: var(--uma-surface);
+    border: 1px solid var(--uma-border-strong);
+    padding: 0.95cqw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.7cqh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Slide 2 Plan cards */
+  .plan-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .plan-card .big-idx {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 3.6cqw;
+    font-weight: 900;
+    color: var(--uma-pink);
+    line-height: 0.95;
+  }
+  .plan-card h3 { font-size: 2.35cqw; }
+  .plan-card p { font-size: 1.15cqw; line-height: 1.38; }
+
+  /* Slide 3 Catalog single-line price row */
+  .catalog-price-row {
+    border-top: 1px solid var(--uma-border);
+    padding-top: 0.7cqh;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4cqw;
+    white-space: nowrap;
+  }
+  .catalog-price {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 2.0cqw;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--uma-pink);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .catalog-note {
+    font-size: 0.76cqw;
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  /* Slide 5 Animated Bars */
+  .bar-row { margin-bottom: 1.3cqh; }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 1.1cqw;
+    font-weight: 700;
+    margin-bottom: 0.35cqh;
+    color: var(--uma-white);
+  }
+  .bar-track {
+    height: 1.48cqh;
+    background: var(--uma-bg);
+    border: 1px solid var(--uma-border);
+    margin-bottom: 0.3cqh;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 900ms var(--ease);
+  }
+  .bar-fill.y1 { background: rgba(255, 255, 255, 0.45); }
+  .bar-fill.y2 { background: rgba(255, 255, 255, 0.78); transition-delay: 120ms; }
+  .bar-fill.y3 { background: var(--uma-pink); transition-delay: 240ms; }
+
+  /* Slide 9 & 10 BPMN flow */
+  .bpmn-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
+    gap: 0.55%;
+    align-items: stretch;
+  }
+  .bpmn-flow-4 {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    gap: 0.65%;
+    align-items: stretch;
+  }
+  .bpmn-step {
+    background: var(--uma-surface);
+    border: 1px solid var(--uma-border);
+    border-top: 4px solid var(--uma-pink);
+    padding: 1.1cqw 1.15cqw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bpmn-step .step-num {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 2.85cqw;
+    font-weight: 900;
+    color: var(--uma-pink);
+    line-height: 0.92;
+  }
+  .bpmn-flow-4 .bpmn-step .step-num {
+    font-size: 3.4cqw;
+  }
+  .bpmn-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95cqh;
+    margin-top: 0.8cqh;
+  }
+  .bpmn-points li {
+    font-size: 1.12cqw;
+    line-height: 1.38;
+    color: var(--uma-white);
+    border-left: 2px solid var(--uma-pink);
+    padding-left: 0.65em;
+  }
+  .bpmn-flow .bpmn-points {
+    gap: 0.7cqh;
+    margin-top: 0.55cqh;
+  }
+  .bpmn-flow .bpmn-points li {
+    font-size: 0.98cqw;
+    line-height: 1.34;
+  }
+  .bpmn-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-size: 2.5cqw;
+    font-weight: 900;
+    color: var(--uma-pink);
+  }
+
+  /* Slide 10 sub-panels */
+  .bpmn-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 1.2cqh;
+  }
+  .bpmn-panel.is-visible {
+    display: flex;
+  }
+
+  /* Virtual Human-Like Mouse Cursor */
+  .virtual-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.2cqw;
+    height: 2.2cqw;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: 3px 2px;
+    transition: opacity 220ms ease;
+    will-change: transform, opacity;
+  }
+  .virtual-cursor.is-visible {
+    opacity: 1;
+  }
+  .click-pulse {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.8cqw;
+    height: 1.8cqw;
+    border: 2px solid var(--uma-pink);
+    background: rgba(255, 92, 168, 0.22);
+    z-index: 79;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  .click-pulse.is-animating {
+    animation: clickRing 420ms var(--ease) forwards;
+  }
+  @keyframes clickRing {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.35); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+  }
+
+  /* ---- WPF App Live Replica (Slide 13) ---- */
+  .wpf-shell {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #0f0e0c;
+    border: 1px solid var(--uma-pink);
+    overflow: hidden;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72cqw;
+  }
+  .wpf-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.1cqh;
+    background: #0f0e0c;
+    border-bottom: 1px solid var(--uma-border);
+    padding: 0 0 0 0.9cqw;
+    flex-shrink: 0;
+  }
+  .wpf-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6cqw;
+  }
+  .wpf-tabs {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    margin-left: 0.8cqw;
+  }
+  .wpf-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--uma-white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 0.68cqw;
+    padding: 0 0.75cqw;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    transition: background 140ms, border-color 140ms;
+  }
+  .wpf-tab .idx { color: var(--uma-pink); }
+  .wpf-tab.is-active {
+    background: #141310;
+    border-bottom-color: var(--uma-pink);
+  }
+  .wpf-tab.is-hovered { background: #1c1a16; }
+  .wpf-chrome-btns {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  .wpf-chrome-btn {
+    width: 2.1cqw;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid var(--uma-border);
+    color: var(--uma-white);
+    font-size: 0.78cqw;
+  }
+  .wpf-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.55cqw;
+    padding: 0.65cqw 0.8cqw 0;
+    flex-shrink: 0;
+  }
+  .wpf-kpi {
+    background: #141310;
+    border: 1px solid var(--uma-border);
+    padding: 0.45cqw 0.65cqw;
+  }
+  .wpf-kpi-val {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-weight: 800;
+    font-size: 1.45cqw;
+    line-height: 1.02;
+    margin-top: 0.15em;
+  }
+  .wpf-kpi-sub {
+    font-size: 0.6cqw;
+    opacity: 0.82;
+    margin-top: 0.2em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wpf-badge-ok {
+    display: inline-block;
+    background: var(--uma-ok-bg);
+    border: 1px solid var(--uma-ok-border);
+    padding: 0.14em 0.45em;
+    font-size: 0.58cqw;
+    font-weight: 700;
+    margin-top: 0.22em;
+  }
+  .wpf-badge-err {
+    display: inline-block;
+    background: var(--uma-err-bg);
+    border: 1px solid var(--uma-pink);
+    padding: 0.14em 0.45em;
+    font-size: 0.58cqw;
+    font-weight: 700;
+    margin-top: 0.22em;
+  }
+  .wpf-body {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0.65cqw 0.8cqw 0.75cqw;
+    display: flex;
+    flex-direction: column;
+  }
+  .wpf-view {
+    display: none;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .wpf-view.is-active {
+    display: flex;
+    flex-direction: column;
+  }
+  .wpf-fab-grid {
+    display: grid;
+    grid-template-columns: 0.42fr 1fr;
+    gap: 0.65cqw;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .wpf-card {
+    background: #141310;
+    border: 1px solid var(--uma-border);
+    padding: 0.6cqw 0.75cqw;
+    min-height: 0;
+  }
+  .wpf-btn {
+    background: #141310;
+    border: 1px solid var(--uma-border-strong);
+    color: var(--uma-white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 0.64cqw;
+    padding: 0.34em 0.6em;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .wpf-btn.is-active, .wpf-btn-pink {
+    background: var(--uma-pink);
+    border-color: var(--uma-pink);
+    color: #0f0e0c;
+  }
+  .wpf-btn.is-hovered { border-color: var(--uma-pink); color: var(--uma-pink); }
+  .wpf-btn-pink.is-hovered { background: var(--uma-pink-hover); color: #0f0e0c; }
+  .wpf-btn.is-pressed, .wpf-btn-pink.is-pressed { transform: scale(0.97); }
+  .wpf-btn[disabled] { opacity: 0.42; cursor: default; }
+  .wpf-prod-item {
+    background: #0f0e0c;
+    border: 1px solid var(--uma-border);
+    padding: 0.42cqw 0.55cqw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    color: var(--uma-white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66cqw;
+  }
+  .wpf-prod-item.is-selected {
+    background: #1c1a16;
+    border-color: var(--uma-pink);
+    border-left-width: 3px;
+  }
+  .wpf-prod-item.is-hovered { border-color: var(--uma-pink); }
+  .wpf-table-row {
+    display: grid;
+    align-items: center;
+    background: #0f0e0c;
+    border: 1px solid var(--uma-border);
+    padding: 0.36cqw 0.55cqw;
+    font-size: 0.64cqw;
+  }
+  .wpf-toast {
+    background: var(--uma-ok-bg);
+    border: 1px solid var(--uma-ok-border);
+    padding: 0.34cqw 0.6cqw;
+    font-size: 0.6cqw;
+    font-weight: 700;
+    margin-bottom: 0.38cqw;
+    display: none;
+  }
+  .wpf-toast.is-visible { display: block; }
+  .wpf-busy {
+    background: #141310;
+    border: 1px solid var(--uma-pink);
+    padding: 0.3cqw 0.6cqw;
+    margin-bottom: 0.38cqw;
+    display: none;
+  }
+  .wpf-busy.is-visible { display: block; }
+  .wpf-busy-track {
+    height: 3px;
+    background: #0f0e0c;
+    margin-top: 0.28cqw;
+    overflow: hidden;
+  }
+  .wpf-busy-bar {
+    width: 45%;
+    height: 100%;
+    background: var(--uma-pink);
+    animation: wpfBusySlide 900ms linear infinite;
+  }
+  @keyframes wpfBusySlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+  }
+
+  /* ---- PDF Preview Modal inside WPF Mockup ---- */
+  .wpf-pdf-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 14, 12, 0.88);
+    z-index: 25;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5cqw;
+  }
+  .wpf-pdf-modal.is-open { display: flex; }
+  .wpf-pdf-dialog {
+    width: 90%;
+    height: 92%;
+    background: #141310;
+    border: 2px solid var(--uma-pink);
+    padding: 0.75cqw 0.95cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5cqw;
+  }
+  .wpf-pdf-viewer {
+    flex: 1 1 0;
+    min-height: 0;
+    background: #23211d;
+    border: 1px solid var(--uma-border);
+    padding: 0.55cqw;
+    display: grid;
+    gap: 0.55cqw;
+    overflow: hidden;
+  }
+  .wpf-pdf-sheet {
+    background: #ffffff;
+    border: 1px solid var(--uma-border-strong);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .wpf-pdf-sheet-head {
+    background: #141310;
+    color: var(--uma-white);
+    font-size: 0.52cqw;
+    font-weight: 700;
+    padding: 0.22cqw 0.45cqw;
+    border-bottom: 1px solid var(--uma-border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .wpf-pdf-sheet img,
+  .wpf-pdf-sheet iframe {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    object-fit: contain;
+    display: block;
+    background: #ffffff;
+    pointer-events: none;
+  }
+  .wpf-lang-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28cqw;
+    margin-right: 0.5cqw;
+  }
+  .wpf-lang-chip b { color: var(--uma-pink); }
+  .wpf-lang-box {
+    background: #0f0e0c;
+    border: 1px solid var(--uma-border-strong);
+    padding: 0.14em 0.42em;
+    min-width: 2.2cqw;
+    text-align: right;
+    display: inline-block;
+  }
+
+  /* ---- Crazy Cursor Transition FX ---- */
+  .deck-stage { perspective: 1400px; }
+  .uma-fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    overflow: hidden;
+  }
+  .uma-slash-line {
+    position: absolute;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #ffffff, var(--uma-pink), #ffffff, transparent);
+    transform-origin: left center;
+    opacity: 0;
+  }
+  .uma-vortex {
+    position: absolute;
+    width: 14cqw;
+    height: 14cqw;
+    border-radius: 999px !important;
+    border: 3px dashed var(--uma-pink);
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  .uma-comic-wrap {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 53;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: comicBurst 880ms var(--ease) forwards;
+  }
+  .uma-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 51;
+  }
+  .uma-flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255, 160, 40, 0.28) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 50;
+    animation: umaFlashBang 320ms ease-out forwards;
+  }
+  @keyframes umaFlashBang {
+    0%   { opacity: 1; transform: scale(0.6); }
+    100% { opacity: 0; transform: scale(1.5); }
+  }
+  .uma-meme-dancer {
+    position: absolute;
+    width: 15cqw;
+    height: 15cqw;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 52;
+    transform: translate(-50%, -50%);
+  }
+  .uma-comic-pop {
+    position: absolute;
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-weight: 900;
+    font-size: 5.2cqw;
+    color: var(--uma-pink);
+    background: #0f0e0c;
+    border: 2px solid #ffffff;
+    padding: 0.06em 0.34em;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  @keyframes comicBurst {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(-14deg); }
+    18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(-5deg); }
+    78%  { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(-4deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92) rotate(-4deg); }
+  }
+  .uma-beam {
+    position: absolute;
+    top: 0;
+    width: 26cqw;
+    height: 100%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(255,92,168,0.55), rgba(255,92,168,0.08));
+    border-left: 2px dashed var(--uma-pink);
+    border-right: 2px dashed var(--uma-pink);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div class="deck-stage" id="deck">
+    <div class="top-progress" id="topProgress" style="width: 7.14%;"></div>
+
+    <!-- ============================================================
+         SLIDE 01 : INTRO HERO (SUB-STEPS: BOOSTER -> DISPLAY -> ABO -> TOURNOI)
+         ============================================================ -->
+    <section class="slide is-active" data-substeps="4">
+      <div class="hero-grid">
+        <div style="display:flex; flex-direction:column; justify-content:space-between; padding: 0.2cqh 0; min-height:0;">
+          <div>
+            <div class="anim d1" style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--uma-border); padding-bottom:0.8cqh; margin-bottom:1.25cqh;">
+              <span class="uma-logo" style="font-size:3.0cqw;"><span class="uma-w">UMA</span><span class="uma-p">CARDS</span></span>
+              <span class="badge-outline">LAUSANNE // CH</span>
+            </div>
+
+            <span class="kicker anim d2"><span class="idx">01/</span> MODULE ICT 254 · TS#2 — ÉVALUATION ORALE</span>
+            <h1 class="hero-title anim d3">LE TCG SUISSE FABRIQUÉ À LA COMMANDE.</h1>
+            <ul class="clean anim d4" style="margin-top:0.8cqh; gap:0.55cqh;">
+              <li style="font-size:1.05cqw;"><span class="bullet">›</span><strong>Concept :</strong> TCG Uma Musume · <strong>Édition &amp; Impression</strong></li>
+              <li style="font-size:1.05cqw;"><span class="bullet">›</span><strong>Production :</strong> À la commande · <strong>0 invendu</strong> · <strong>FR / EN / JP</strong></li>
+              <li style="font-size:1.05cqw;"><span class="bullet">›</span><strong>Outils :</strong> ERP <strong>Odoo</strong> · App atelier <strong>C#</strong> · <strong>Tournois</strong></li>
+            </ul>
+            <div class="grid-3 anim d4" style="margin-top:0.9cqh; gap:0.65cqw;">
+              <div class="card" style="padding:0.52cqw 0.72cqw; border-color:var(--uma-pink);">
+                <div class="display-font" style="font-size:1.25cqw; font-weight:800; color:var(--uma-pink);">ATELIER LAUSANNE</div>
+                <div style="font-size:0.74cqw; opacity:0.88;">45 m² · Planche A4 3×3</div>
+              </div>
+              <div class="card" style="padding:0.52cqw 0.72cqw;">
+                <div class="display-font" style="font-size:1.25cqw; font-weight:800;">ZÉRO INVENDU</div>
+                <div style="font-size:0.74cqw; opacity:0.88;">100 % sur commande</div>
+              </div>
+              <div class="card" style="padding:0.52cqw 0.72cqw;">
+                <div class="display-font" style="font-size:1.25cqw; font-weight:800; color:var(--uma-pink);">CHAÎNE INTÉGRÉE</div>
+                <div style="font-size:0.74cqw; opacity:0.88;">Odoo + C# + Tournois</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="anim d5" style="display:flex; flex-direction:column; gap:0.7cqh; flex-shrink:0;">
+            <div class="grid-3">
+              <div class="card" style="padding:0.62cqw 0.85cqw;">
+                <span class="kicker" style="font-size:0.82cqw;"><span class="idx">33%</span> COFONDATEUR</span>
+                <div class="display-font" style="font-size:1.65cqw; font-weight:800; margin-top:0.15em;">ESTEBAN ESCHER</div>
+              </div>
+              <div class="card" style="padding:0.62cqw 0.85cqw;">
+                <span class="kicker" style="font-size:0.82cqw;"><span class="idx">33%</span> COFONDATEUR</span>
+                <div class="display-font" style="font-size:1.65cqw; font-weight:800; margin-top:0.15em;">BIXENTE POURADIER</div>
+              </div>
+              <div class="card" style="padding:0.62cqw 0.85cqw;">
+                <span class="kicker" style="font-size:0.82cqw;"><span class="idx">33%</span> COFONDATEUR</span>
+                <div class="display-font" style="font-size:1.65cqw; font-weight:800; margin-top:0.15em;">NAËL VUILLE-BILLE</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; border:1px solid var(--uma-border); background:var(--uma-surface); padding:0.46cqw 0.85cqw; font-size:0.85cqw;">
+              <span><strong style="color:var(--uma-pink);">1% SYMBOLIQUE :</strong> M. ROSSETTI</span>
+              <span>ETML LAUSANNE · ÉVAL. BERTRAND SAHLI</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase anim d3">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
+            <span class="kicker"><span class="idx">02/</span> GAMME OFFICIELLE</span>
+            <span class="subscriber-pill">★ CLUB ABONNÉ</span>
+          </div>
+
+          <div class="visual-box" style="flex:1 1 0; min-height:0;">
+            <img id="heroShowcaseImg" src="./assets/hero-showcase.jpg" alt="UmaCards Gamme" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.45cqw; flex-shrink:0;">
+            <button type="button" class="btn-uma is-active hero-var-btn" data-sub-btn="0" data-name="BOOSTER PACK (9 CARTES)" data-price="9 CARTES" data-note="LANGUES : FR / EN / JP · TIRAGE RARETÉ" data-img="./assets/hero-showcase.jpg">BOOSTER</button>
+            <button type="button" class="btn-uma hero-var-btn" data-sub-btn="1" data-name="DISPLAY PACK (20 BOOSTERS)" data-price="180 CARTES" data-note="COFFRET COLLECTOR · 20 BOOSTERS" data-img="./assets/display-booster.jpg">DISPLAY</button>
+            <button type="button" class="btn-uma hero-var-btn" data-sub-btn="2" data-name="ABONNEMENT MENSUEL" data-price="1 DISPLAY / M" data-note="ENGAGEMENT MIN. 3 MOIS · AVANTAGES CLUB" data-img="./assets/subscription.jpg">ABONNEMENT</button>
+            <button type="button" class="btn-uma hero-var-btn" data-sub-btn="3" data-name="TOURNOIS &amp; ARBITRAGE" data-price="SUR DEVIS" data-note="DEVIS ÉVÉNEMENT · ANIMATION &amp; LOTS" data-img="./assets/events-logo.jpg">TOURNOI</button>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; border:1px solid var(--uma-border-strong); background:var(--uma-bg); padding:0.6cqw 0.9cqw; flex-shrink:0;">
+            <div>
+              <div id="heroVarName" style="font-size:0.9cqw; font-weight:700; letter-spacing:0.05em;">BOOSTER PACK (9 CARTES)</div>
+              <div id="heroVarNote" style="font-size:0.78cqw; color:var(--uma-pink); margin-top:0.15em;">LANGUES : FR / EN / JP · TIRAGE RARETÉ</div>
+            </div>
+            <div id="heroVarPrice" class="display-font" style="font-size:2.45cqw; font-weight:900; color:var(--uma-pink); line-height:0.95; white-space:nowrap;">9 CARTES</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 02 : SOMMAIRE & ORGANISATION (SANS DURÉES)
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">02/</span> SOMMAIRE &amp; RÉPARTITION ÉQUITABLE</span>
+          <h2>PLAN DE LA PRÉSENTATION</h2>
+        </div>
+        <div class="head-meta">14 SLIDES · <span>3 COFONDATEURS</span></div>
+      </div>
+
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:1.5cqh;">
+        <div class="grid-4" style="flex:1; align-items:stretch;">
+          <div class="card plan-card anim d1">
+            <div>
+              <div class="big-idx">01/</div>
+              <h3 style="margin:0.32em 0 0.22em;">OFFRE &amp; STRATÉGIE</h3>
+              <p>Boosters, Displays, Abonnement mensuel et Service Tournoi.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDE 03</span>
+          </div>
+          <div class="card plan-card anim d2">
+            <div>
+              <div class="big-idx">02/</div>
+              <h3 style="margin:0.32em 0 0.22em;">FABRICATION COMMANDE</h3>
+              <p>Algorithme de rareté, planche A4 9 cartes et impression sur commande.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDE 04</span>
+          </div>
+          <div class="card plan-card anim d3">
+            <div>
+              <div class="big-idx">03/</div>
+              <h3 style="margin:0.32em 0 0.22em;">CLIENTÈLE &amp; VOLUMES</h3>
+              <p>Segments cibles, capacité atelier et croissance sur 3 ans.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDE 05</span>
+          </div>
+          <div class="card plan-card anim d4">
+            <div>
+              <div class="big-idx">04/</div>
+              <h3 style="margin:0.32em 0 0.22em;">FINANCES &amp; RENTABILITÉ</h3>
+              <p>Atelier Lausanne (14'500 CHF), charges révisées et résultat 3 ans.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDES 06–07</span>
+          </div>
+        </div>
+
+        <div class="grid-4" style="flex:1; align-items:stretch;">
+          <div class="card plan-card anim d5">
+            <div>
+              <div class="big-idx">05/</div>
+              <h3 style="margin:0.32em 0 0.22em;">DURABILITÉ</h3>
+              <p>10 valeurs démontrables : écologique, économique et social.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDE 08</span>
+          </div>
+          <div class="card plan-card anim d6">
+            <div>
+              <div class="big-idx">06/</div>
+              <h3 style="margin:0.32em 0 0.22em;">PROCESSUS BPMN 2.0</h3>
+              <p>Vue globale, flux Production/Logistique et flux Événement/Devis.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDES 09–10</span>
+          </div>
+          <div class="card plan-card anim d7">
+            <div>
+              <div class="big-idx">07/</div>
+              <h3 style="margin:0.32em 0 0.22em;">MISES EN ŒUVRE ODOO</h3>
+              <p>Boutique PC Odoo, flux bout-en-bout et app atelier C# JSON-RPC.</p>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">SLIDES 11–13</span>
+          </div>
+          <div class="card plan-card anim d8" style="border-color:var(--uma-pink);">
+            <div>
+              <div class="big-idx">08/</div>
+              <h3 style="margin:0.32em 0 0.22em;">CONCLUSION &amp; QUESTIONS</h3>
+              <p>Bilan d’entreprise, démonstration Odoo et Questions / Réponses.</p>
+            </div>
+            <span class="badge-pink" style="width:fit-content;">SLIDE 14</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 03 : OFFRE COMMERCIALE & CATALOGUE (PRIX SUR 1 LIGNE)
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">03/</span> MODÈLE D’AFFAIRE</span>
+          <h2>OFFRE COMMERCIALE &amp; GAMME PRODUITS</h2>
+        </div>
+        <div class="head-meta">LANGUES : <span>FR / EN / JP</span></div>
+      </div>
+
+      <div class="grid-4" style="flex:1; align-items:stretch;">
+        <div class="card anim d1" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6cqh;">
+              <span class="kicker" style="font-size:0.9cqw;"><span class="idx">01/</span> GOODS</span>
+              <span class="badge-outline">FR / EN / JP</span>
+            </div>
+            <div class="visual-box" style="height:24cqh; margin-bottom:0.9cqh;">
+              <img src="./assets/booster.jpg" alt="Booster Pack UmaCards" />
+            </div>
+            <h3 style="font-size:2.35cqw;">BOOSTER PACK</h3>
+            <p style="margin-top:0.35em; font-size:1.08cqw;"><strong>9 cartes</strong> · Rareté <strong>R/SR/SSR</strong> · Sur commande</p>
+          </div>
+          <div class="catalog-price-row">
+            <span class="catalog-price">9 CARTES</span>
+            <span class="catalog-note">~80 % CA DIRECT</span>
+          </div>
+        </div>
+
+        <div class="card anim d2" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6cqh;">
+              <span class="kicker" style="font-size:0.9cqw;"><span class="idx">02/</span> GOODS</span>
+              <span class="badge-outline">20 BOOSTERS</span>
+            </div>
+            <div class="visual-box" style="height:24cqh; margin-bottom:0.9cqh;">
+              <img src="./assets/display-booster.jpg" alt="Display Pack UmaCards" />
+            </div>
+            <h3 style="font-size:2.35cqw;">DISPLAY PACK</h3>
+            <p style="margin-top:0.35em; font-size:1.08cqw;"><strong>20 boosters</strong> · <strong>180 cartes</strong> · Boîte A3 collector</p>
+          </div>
+          <div class="catalog-price-row">
+            <span class="catalog-price">180 CARTES</span>
+            <span class="catalog-note">FORMAT COLLECTOR</span>
+          </div>
+        </div>
+
+        <div class="card anim d3" style="display:flex; flex-direction:column; justify-content:space-between; border-color:var(--uma-pink);">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6cqh;">
+              <span class="kicker" style="font-size:0.9cqw;"><span class="idx">03/</span> ABONNEMENT</span>
+              <span class="subscriber-pill" style="font-size:0.72cqw; padding:0.18em 0.6em;">★ CLUB ABONNÉ</span>
+            </div>
+            <div class="visual-box" style="height:24cqh; margin-bottom:0.9cqh;">
+              <img src="./assets/subscription.jpg" alt="Display Subscription UmaCards" />
+            </div>
+            <h3 style="font-size:2.35cqw;">DISPLAY SUBSCRIPTION</h3>
+            <p style="margin-top:0.35em; font-size:1.08cqw;"><strong>1 Display / mois</strong> · Min. 3 mois · <strong>Club Abonné</strong></p>
+          </div>
+          <div class="catalog-price-row">
+            <span class="catalog-price">1 DISPLAY / M</span>
+            <span class="catalog-note">~20 % CA PRODUIT</span>
+          </div>
+        </div>
+
+        <div class="card anim d4" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6cqh;">
+              <span class="kicker" style="font-size:0.9cqw;"><span class="idx">04/</span> SERVICE</span>
+              <span class="badge-outline">SUR DEVIS</span>
+            </div>
+            <div class="visual-box" style="height:24cqh; margin-bottom:0.9cqh;">
+              <img src="./assets/events-logo.jpg" alt="UmaCards Events &amp; Tournaments" />
+            </div>
+            <h3 style="font-size:2.35cqw;">TOURNOIS &amp; ÉVÉNEMENTS</h3>
+            <p style="margin-top:0.35em; font-size:1.08cqw;">Formulaire · Devis · <strong>Facture post-prestation</strong></p>
+          </div>
+          <div class="catalog-price-row">
+            <span class="catalog-price">SUR DEVIS</span>
+            <span class="catalog-note">SUR PRESTATION</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 04 : FABRICATION & PLANCHE A4 (SUB-STEP 0: RECTO -> 1: VERSO)
+         ============================================================ -->
+    <section class="slide" data-substeps="2">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">04/</span> PRODUCTION SUR COMMANDE</span>
+          <h2>ALGORITHME &amp; PLANCHE A4 OPTIMISÉE</h2>
+        </div>
+        <div class="head-meta">1 FEUILLE A4 = <span>1 BOOSTER (9 CARTES)</span></div>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div class="card anim d2" style="display:flex; flex-direction:column; gap:0.85cqh;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
+            <span class="kicker"><span class="idx">01/</span> GABARIT A4 (3×3)</span>
+            <div style="display:flex; gap:0.4cqw;">
+              <button type="button" class="btn-uma is-active sheet-tab" data-sub-btn="0" data-src="./assets/sheet-front.jpg" data-caption="RECTO · 9 CARTES (R / SSR) + TRAITS DE COUPE">RECTO (9 CARTES)</button>
+              <button type="button" class="btn-uma sheet-tab" data-sub-btn="1" data-src="./assets/sheet-back.jpg" data-caption="VERSO · DOS UMACARDS + TRAITS DE COUPE">VERSO (DOS)</button>
+            </div>
+          </div>
+
+          <div class="visual-box contain" style="flex:1 1 0; min-height:0;">
+            <img id="sheetPreviewImg" src="./assets/sheet-front.jpg" alt="Planche d'impression 9 cartes" />
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.86cqw; border-top:1px solid var(--uma-border); padding-top:0.55cqh; flex-shrink:0;">
+            <span id="sheetCaption" style="color:var(--uma-pink); font-weight:700;">RECTO · 9 CARTES (R / SSR) + TRAITS DE COUPE</span>
+            <span>CHUTES MINIMALES</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:1.1cqh;">
+          <div class="card anim d3" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <span class="kicker"><span class="idx">02/</span> CHAÎNE DE FABRICATION</span>
+            <ul class="clean" style="margin-top:0.85cqh;">
+              <li><span class="bullet">01/</span><strong>Tirage algorithmique :</strong> 9 cartes selon rareté (R, SR, SSR).</li>
+              <li><span class="bullet">02/</span><strong>Imposition A4 :</strong> 9 cartes sur 1 feuille (zéro perte papier).</li>
+              <li><span class="bullet">03/</span><strong>Montage 250 g/m² :</strong> recto/verso 80g, carton et plastification.</li>
+              <li><span class="bullet">04/</span><strong>Finition :</strong> ciseaux de précision, coins arrondis et blister.</li>
+            </ul>
+          </div>
+
+          <div class="grid-3 anim d4" style="flex:0.42;">
+            <div class="card" style="text-align:center; display:flex; flex-direction:column; justify-content:center;">
+              <div class="display-font" style="font-size:2.5cqw; font-weight:900; color:var(--uma-pink);">9 CARTES</div>
+              <div style="font-size:0.86cqw; margin-top:0.18em;">PAR FEUILLE A4</div>
+            </div>
+            <div class="card" style="text-align:center; display:flex; flex-direction:column; justify-content:center;">
+              <div class="display-font" style="font-size:2.5cqw; font-weight:900; color:var(--uma-white);">0 INVENDU</div>
+              <div style="font-size:0.86cqw; margin-top:0.18em;">SUR COMMANDE</div>
+            </div>
+            <div class="card" style="text-align:center; display:flex; flex-direction:column; justify-content:center;">
+              <div class="display-font" style="font-size:2.5cqw; font-weight:900; color:var(--uma-pink);">~240 / J</div>
+              <div style="font-size:0.86cqw; margin-top:0.18em;">CAPACITÉ ATELIER</div>
+            </div>
+          </div>
+
+          <div class="alert-ok anim d5" style="font-size:0.92cqw;">
+            <strong>PROTOTYPE JEU :</strong> <strong style="color:var(--uma-pink);">github.com/EsteEscher/Uma-tcg-Game</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 05 : CLIENTÈLE & PRÉVISIONS SUR 3 ANS
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">05/</span> STRATÉGIE &amp; MARCHÉ</span>
+          <h2>CLIENTÈLE &amp; PRÉVISIONS (AN 1 → AN 3)</h2>
+        </div>
+        <div class="head-meta">CROISSANCE : <span>+13 % À +15 % / AN</span></div>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div style="display:flex; flex-direction:column; gap:1.2cqh;">
+          <div class="card anim d2" style="flex:0.85; display:flex; flex-direction:column; justify-content:center;">
+            <span class="kicker"><span class="idx">01/</span> CIBLES &amp; ACQUISITION</span>
+            <ul class="clean" style="margin-top:0.75cqh;">
+              <li><span class="bullet">›</span><strong>Collectionneurs &amp; Fans :</strong> boutique en ligne (FR / EN / JP).</li>
+              <li><span class="bullet">›</span><strong>Joueurs stratégiques :</strong> displays &amp; tournois locaux.</li>
+              <li><span class="bullet">›</span><strong>Jeunes &amp; Parents :</strong> boosters accessibles à l’unité.</li>
+            </ul>
+          </div>
+
+          <div class="card anim d3" style="flex:1.15; display:flex; flex-direction:column; justify-content:center;">
+            <span class="kicker"><span class="idx">02/</span> HYPOTHÈSES CHIFFRÉES</span>
+            <ul class="clean" style="margin-top:0.75cqh;">
+              <li><span class="bullet">›</span><strong>Capacité An 1 :</strong> ~240 boosters/jour ouvré (3 personnes).</li>
+              <li><span class="bullet">›</span><strong>Boosters :</strong> 1'100 → 1'250 → 1'400 clients (20/an).</li>
+              <li><span class="bullet">›</span><strong>Displays :</strong> 650 → 750 → 850 clients (2/an).</li>
+              <li><span class="bullet">›</span><strong>Abonnés :</strong> 62 → 72 → 82 abonnés (12 mois/an).</li>
+              <li><span class="bullet">›</span><strong>Tournois :</strong> 60 (480 h) → 68 (540 h) → 75 (600 h).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card anim d4" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1cqh;">
+              <span class="kicker"><span class="idx">03/</span> TRAJECTOIRE 3 ANS</span>
+              <div style="display:flex; gap:1.0cqw; font-size:0.86cqw; font-weight:700;">
+                <span><strong style="color:rgba(255,255,255,0.45);">■</strong> AN 1</span>
+                <span><strong style="color:rgba(255,255,255,0.78);">■</strong> AN 2</span>
+                <span><strong style="color:var(--uma-pink);">■</strong> AN 3</span>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-head"><span>CLIENTS ACTIFS / AN</span><span>1'812 → 2'072 → 2'332</span></div>
+              <div class="bar-track"><div class="bar-fill y1" data-w="78%"></div></div>
+              <div class="bar-track"><div class="bar-fill y2" data-w="89%"></div></div>
+              <div class="bar-track"><div class="bar-fill y3" data-w="100%"></div></div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-head"><span>BOOSTERS PRODUITS / AN</span><span>62'880 → 72'280 → 81'680</span></div>
+              <div class="bar-track"><div class="bar-fill y1" data-w="77%"></div></div>
+              <div class="bar-track"><div class="bar-fill y2" data-w="88%"></div></div>
+              <div class="bar-track"><div class="bar-fill y3" data-w="100%"></div></div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-head"><span>CARTES IMPRIMÉES / AN</span><span>565'920 → 650'520 → 735'120</span></div>
+              <div class="bar-track"><div class="bar-fill y1" data-w="77%"></div></div>
+              <div class="bar-track"><div class="bar-fill y2" data-w="88%"></div></div>
+              <div class="bar-track"><div class="bar-fill y3" data-w="100%"></div></div>
+            </div>
+
+            <div class="bar-row" style="margin-bottom:0;">
+              <div class="bar-head"><span>HEURES TOURNOIS / AN</span><span>480 h → 540 h → 600 h</span></div>
+              <div class="bar-track"><div class="bar-fill y1" data-w="80%"></div></div>
+              <div class="bar-track"><div class="bar-fill y2" data-w="90%"></div></div>
+              <div class="bar-track"><div class="bar-fill y3" data-w="100%"></div></div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--uma-border); padding-top:0.8cqh; display:flex; justify-content:space-between; font-size:0.95cqw;">
+            <span>CUMUL 3 ANS : <strong style="color:var(--uma-pink);">216'840 BOOSTERS</strong></span>
+            <span>SOIT <strong style="color:var(--uma-white);">1'951'560 CARTES</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 06 : LOCAL LAUSANNE, CAPEX & STRUCTURE COÛTS
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">06/</span> INFRASTRUCTURE &amp; COÛTS</span>
+          <h2>ATELIER LAUSANNE, CAPEX &amp; CHARGES</h2>
+        </div>
+        <div class="head-meta">APPORT INITIAL : <span>14'500.00 CHF</span></div>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div class="card anim d2" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="kicker"><span class="idx">01/</span> INVESTISSEMENTS (CAPEX)</span>
+            <p style="margin:0.4em 0 0.65em;">Atelier <strong>45 m² Sébeillon/Malley</strong> (1'500 CHF/mois CC) : production, stock sec, bureau.</p>
+            <table class="uma-table">
+              <thead>
+                <tr><th>Poste</th><th class="num">CHF</th><th>Amort.</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Imprimante laser pro A4/A3</td><td class="num">4'500.00</td><td>3 ans</td></tr>
+                <tr><td>Ciseaux de précision + arrondisseur</td><td class="num">2'200.00</td><td>3 ans</td></tr>
+                <tr><td>Plastifieuse A4 pro</td><td class="num">800.00</td><td>3 ans</td></tr>
+                <tr><td>Mobilier &amp; rayonnages</td><td class="num">2'000.00</td><td>5 ans</td></tr>
+                <tr><td>Stock initial matières</td><td class="num">2'000.00</td><td>Départ</td></tr>
+                <tr><td>Création &amp; lancement</td><td class="num">3'000.00</td><td>Départ</td></tr>
+                <tr class="row-total"><td>TOTAL CAPEX</td><td class="num" style="color:var(--uma-pink);">14'500.00</td><td>3 Assoc.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:0.88cqw; border-top:1px solid var(--uma-border); padding-top:0.5cqh;">
+            <strong>VARIABLES :</strong> Licence <strong style="color:var(--uma-pink);">10 % CA</strong> + matières <strong style="color:var(--uma-white);">0.55 CHF / booster</strong>.
+          </div>
+        </div>
+
+        <div class="card anim d3" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="kicker"><span class="idx">02/</span> CHARGES FIXES ANNUELLES</span>
+            <p style="margin:0.4em 0 0.65em;">Rémunération réaliste des <strong>3 cofondateurs</strong> (4'500 CHF brut/mois) et frais d’exploitation.</p>
+            <table class="uma-table">
+              <thead>
+                <tr><th>Poste</th><th class="num">Mensuel</th><th class="num">Annuel (CHF)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Salaires (3 × 4'500 CHF brut)</td><td class="num">13'500.00</td><td class="num">162'000.00</td></tr>
+                <tr><td>Charges sociales (~15 %)</td><td class="num">2'025.00</td><td class="num">24'300.00</td></tr>
+                <tr><td>Loyer atelier Lausanne</td><td class="num">1'500.00</td><td class="num">18'000.00</td></tr>
+                <tr><td>Amortissement &amp; entretien</td><td class="num">500.00</td><td class="num">6'000.00</td></tr>
+                <tr><td>Odoo &amp; hébergement</td><td class="num">500.00</td><td class="num">6'000.00</td></tr>
+                <tr class="row-total"><td>TOTAL CHARGES FIXES</td><td class="num">18'025.00</td><td class="num" style="color:var(--uma-pink);">216'300.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:0.88cqw; border-top:1px solid var(--uma-border); padding-top:0.5cqh;">
+            <strong>SEUIL FIXE :</strong> <strong style="color:var(--uma-pink);">18'025.00 CHF / mois</strong> couverts dès la 1re année d’activité.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 07 : COMPTE DE RÉSULTAT PRÉVISIONNEL 3 ANS
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">07/</span> VIABILITÉ FINANCIÈRE</span>
+          <h2>COMPTE DE RÉSULTAT PRÉVISIONNEL (CHF)</h2>
+        </div>
+        <div class="head-meta">MARGE NETTE AN 1 : <span>39.3 %</span></div>
+      </div>
+
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:1.4cqh;">
+        <div class="grid-3" style="flex:0.44;">
+          <div class="card anim d1" style="border-top:4px solid var(--uma-white); display:flex; flex-direction:column; justify-content:center;">
+            <span class="kicker" style="font-size:0.9cqw;"><span class="idx">01/</span> CA ANNÉE 1</span>
+            <div id="kpiCa1" class="display-font" style="font-size:3.45cqw; font-weight:900; line-height:1.0; margin-top:0.12em;">495'035 CHF</div>
+            <div style="font-size:0.86cqw; margin-top:0.22em;">80 % direct · 20 % abo + tournois</div>
+          </div>
+          <div class="card anim d2" style="border-top:4px solid var(--uma-pink); display:flex; flex-direction:column; justify-content:center;">
+            <span class="kicker" style="font-size:0.9cqw;"><span class="idx">02/</span> RÉSULTAT NET AN 1</span>
+            <div id="kpiNet1" class="display-font" style="font-size:3.45cqw; font-weight:900; color:var(--uma-pink); line-height:1.0; margin-top:0.12em;">+194'647 CHF</div>
+            <div style="font-size:0.86cqw; margin-top:0.22em;">CAPEX amorti dès le 1er trimestre</div>
+          </div>
+          <div class="card anim d3" style="border-top:4px solid var(--uma-ok-border); background:var(--uma-ok-bg); border-color:var(--uma-ok-border); display:flex; flex-direction:column; justify-content:center;">
+            <span class="kicker" style="font-size:0.9cqw;"><span class="idx">03/</span> RÉSULTAT NET AN 3</span>
+            <div id="kpiNet3" class="display-font" style="font-size:3.45cqw; font-weight:900; color:var(--uma-white); line-height:1.0; margin-top:0.12em;">+314'566 CHF</div>
+            <div style="font-size:0.86cqw; margin-top:0.22em;">Charges fixes stables (216'300 CHF)</div>
+          </div>
+        </div>
+
+        <div class="card anim d3" style="padding:0.55cqw 1.0cqw; border-color:var(--uma-pink); display:flex; align-items:center; justify-content:space-between; font-size:0.9cqw; flex-shrink:0;">
+          <span class="kicker" style="font-size:0.86cqw;"><span class="idx">TARIFS/</span> GRILLE UNITAIRE CHF</span>
+          <span><strong>Booster :</strong> 7.99 CHF · <strong>Display :</strong> 139.99 CHF · <strong>Abonnement :</strong> 119.99 CHF/m (-10 % boutique) · <strong>Tournoi :</strong> 99.99 CHF/h</span>
+        </div>
+
+        <div class="card anim d4" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <table class="uma-table" style="font-size:1.0cqw;">
+            <thead>
+              <tr>
+                <th>Poste financier (CHF)</th>
+                <th class="num">Année 1</th>
+                <th class="num">Année 2</th>
+                <th class="num">Année 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Ventes directes (7.99 &amp; 139.99 CHF)</td><td class="num">357'767.00</td><td class="num">409'735.00</td><td class="num">461'703.00</td></tr>
+              <tr><td>Abonnements mensuels (119.99 CHF/mois)</td><td class="num">89'272.56</td><td class="num">103'671.36</td><td class="num">118'070.16</td></tr>
+              <tr><td>Événements &amp; tournois (99.99 CHF/h)</td><td class="num">47'995.20</td><td class="num">53'994.60</td><td class="num">59'994.00</td></tr>
+              <tr class="row-total"><td>CHIFFRE D’AFFAIRES TOTAL</td><td class="num">495'034.76</td><td class="num">567'400.96</td><td class="num">639'767.16</td></tr>
+              <tr><td>– Licence Uma Musume (10 % CA)</td><td class="num">49'503.48</td><td class="num">56'740.10</td><td class="num">63'976.72</td></tr>
+              <tr><td>– Coûts variables (0.55 CHF / booster)</td><td class="num">34'584.00</td><td class="num">39'754.00</td><td class="num">44'924.00</td></tr>
+              <tr><td>– Charges fixes (salaires révisés inclus)</td><td class="num">216'300.00</td><td class="num">216'300.00</td><td class="num">216'300.00</td></tr>
+              <tr class="row-net"><td>RÉSULTAT NET (AVANT IMPÔTS)</td><td class="num">+ 194'647.28</td><td class="num">+ 254'606.86</td><td class="num">+ 314'566.44</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 08 : DURABILITÉ — 10 VALEURS DÉMONTRABLES
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">08/</span> CRITÈRES ICT 254</span>
+          <h2>DURABILITÉ : 10 VALEURS DÉMONTRABLES</h2>
+        </div>
+        <div class="head-meta">EXIGENCE MIN. 3×3 : <span>10 VALIDÉES</span></div>
+      </div>
+
+      <div class="grid-3" style="flex:1; align-items:stretch;">
+        <div class="card anim d1" style="border-top:4px solid var(--uma-ok-border); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8cqh;">
+              <span class="kicker"><span class="idx">01/</span> ÉCOLOGIQUE</span>
+              <span class="badge-outline" style="border-color:var(--uma-ok-border);">4 VALEURS</span>
+            </div>
+            <h3>ZÉRO INVENDU &amp; SOBRIÉTÉ</h3>
+            <hr class="sep" />
+            <ul class="clean" style="gap:1.15cqh; margin-top:1.0cqh;">
+              <li><span class="bullet">01.</span><strong>Imbrication 3×3 :</strong> 9 cartes/A4 (chutes quasi nulles).</li>
+              <li><span class="bullet">02.</span><strong>Zéro invendu :</strong> impression après commande uniquement.</li>
+              <li><span class="bullet">03.</span><strong>Veille auto :</strong> imprimantes &amp; PC en veille hors prod.</li>
+              <li><span class="bullet">04.</span><strong>Zéro papier superflu :</strong> règles en ligne &amp; e-factures Odoo.</li>
+            </ul>
+          </div>
+          <div class="alert-ok" style="font-size:0.96cqw; padding:0.65cqw 0.85cqw;">PREUVE : Planche A4 &amp; factures Odoo</div>
+        </div>
+
+        <div class="card anim d2" style="border-top:4px solid var(--uma-pink); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8cqh;">
+              <span class="kicker"><span class="idx">02/</span> ÉCONOMIQUE</span>
+              <span class="badge-pink">3 VALEURS</span>
+            </div>
+            <h3>EFFICIENCE ATELIER</h3>
+            <hr class="sep" />
+            <ul class="clean" style="gap:1.25cqh; margin-top:1.0cqh;">
+              <li><span class="bullet">05.</span><strong>Aucun stock dormant :</strong> zéro capital bloqué en invendus.</li>
+              <li><span class="bullet">06.</span><strong>Coût matière optimisé :</strong> ~0.0688 CHF papier / booster.</li>
+              <li><span class="bullet">07.</span><strong>Algorithme de tirage :</strong> préparation automatisée.</li>
+            </ul>
+          </div>
+          <div style="border:1px solid var(--uma-pink); background:var(--uma-bg); padding:0.65cqw 0.85cqw; font-size:0.96cqw;">PREUVE : Calcul MRP dans l’app C#</div>
+        </div>
+
+        <div class="card anim d3" style="border-top:4px solid var(--uma-white); display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8cqh;">
+              <span class="kicker"><span class="idx">03/</span> SOCIAL</span>
+              <span class="badge-outline">3 VALEURS</span>
+            </div>
+            <h3>ERGONOMIE &amp; FAIR-PLAY</h3>
+            <hr class="sep" />
+            <ul class="clean" style="gap:1.25cqh; margin-top:1.0cqh;">
+              <li><span class="bullet">08.</span><strong>Lisibilité &amp; sécurité :</strong> contrastes nets, coins arrondis.</li>
+              <li><span class="bullet">09.</span><strong>Charte fair-play :</strong> tournois encadrés par nos arbitres.</li>
+              <li><span class="bullet">10.</span><strong>Accessibilité :</strong> règles claires (jeunes, familles, pros).</li>
+            </ul>
+          </div>
+          <div style="border:1px solid var(--uma-border-strong); background:var(--uma-bg); padding:0.65cqw 0.85cqw; font-size:0.96cqw;">PREUVE : Cartes finales &amp; charte</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 09 : BPMN 2.0 GLOBAL & RISQUES
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">09/</span> ARCHITECTURE HEFLO &amp; RISQUES</span>
+          <h2>5 PROCESSUS COMMERCIAUX (BPMN 2.0)</h2>
+        </div>
+        <div class="head-meta">3 CANAUX : <span>PRODUIT · ABO · ÉVÉNEMENT</span></div>
+      </div>
+
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:1.3cqh;">
+        <div class="bpmn-flow anim d2" style="flex:1;">
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">01/</div>
+              <h3 style="font-size:2.05cqw; margin-top:0.2em;">COMMANDES FOURNISSEURS</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Déclenchement sous seuil minimal</li>
+                <li><strong>Viking</strong>, <strong>ETML Store</strong> &amp; <strong>Imprimeur</strong></li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">LIÉ INVENTAIRE</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">02/</div>
+              <h3 style="font-size:2.05cqw; margin-top:0.2em;">INVENTAIRE MATIÈRES</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Matières premières uniquement</li>
+                <li>Déduction après chaque prod.</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">TEMPS RÉEL</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">03/</div>
+              <h3 style="font-size:2.05cqw; margin-top:0.2em;">COMMANDE / ABO / DEVIS</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li><strong>Produit</strong> &amp; <strong>Abonnement</strong></li>
+                <li><strong>Événement → Devis → Facture</strong></li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">3 CANAUX</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">04/</div>
+              <h3 style="font-size:2.05cqw; margin-top:0.2em;">FABRICATION COMMANDE</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Cartes en stock ou impression</li>
+                <li>Collage 250g, plastif. &amp; blister</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">9 BOM ODOO</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">05/</div>
+              <h3 style="font-size:2.05cqw; margin-top:0.2em;">LIVRAISON &amp; ÉVÉNEMENT</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Colis remis à <strong>La Poste CH</strong></li>
+                <li>Événements animés sur place</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">POSTE CH / SITE</span>
+          </div>
+        </div>
+
+        <div class="grid-4 anim d3" style="flex:0.42;">
+          <div class="alert-err" style="display:flex; flex-direction:column; justify-content:center;">
+            <strong style="color:var(--uma-pink); font-size:0.96cqw;">RISQUE 01 · LICENCE IP</strong>
+            <p style="font-size:1.0cqw; margin-top:0.2em;">Redevance 10 % intégrée aux marges.</p>
+          </div>
+          <div class="alert-err" style="display:flex; flex-direction:column; justify-content:center;">
+            <strong style="color:var(--uma-pink); font-size:0.96cqw;">RISQUE 02 · TRÉSORERIE</strong>
+            <p style="font-size:1.0cqw; margin-top:0.2em;">Salaires à 4'500 CHF → An 1 positif.</p>
+          </div>
+          <div class="alert-err" style="display:flex; flex-direction:column; justify-content:center;">
+            <strong style="color:var(--uma-pink); font-size:0.96cqw;">RISQUE 03 · RUPTURE</strong>
+            <p style="font-size:1.0cqw; margin-top:0.2em;">Seuils min. Odoo + alerte achat app.</p>
+          </div>
+          <div class="alert-err" style="display:flex; flex-direction:column; justify-content:center;">
+            <strong style="color:var(--uma-pink); font-size:0.96cqw;">RISQUE 04 · TECHNIQUE</strong>
+            <p style="font-size:1.0cqw; margin-top:0.2em;">Odoo, BPMN 2.0 &amp; API JSON-RPC.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 10 : INCONTOURNABLE A — 2 PROCESSUS MÉTIERS DÉTAILLÉS + VRAI BPMN
+         ============================================================ -->
+    <section class="slide" data-substeps="3">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">10/</span> INCONTOURNABLE A — ZOOM BPMN 2.0</span>
+          <h2>PROCESSUS MÉTIERS &amp; DIAGRAMME BPMN</h2>
+        </div>
+        <div style="display:flex; gap:0.45cqw;">
+          <button type="button" class="btn-uma is-active bpmn-tab" data-sub-btn="0">01/ LOGISTIQUE &amp; PROD.</button>
+          <button type="button" class="btn-uma bpmn-tab" data-sub-btn="1">02/ ÉVÉNEMENT &amp; DEVIS</button>
+          <button type="button" class="btn-uma bpmn-tab" data-sub-btn="2">03/ VRAI BPMN (PDF)</button>
+        </div>
+      </div>
+
+      <!-- PANEL 0 : LOGISTIQUE & PRODUCTION -->
+      <div class="bpmn-panel is-visible" id="bpmnPanel0">
+        <div class="bpmn-flow-4 anim d1" style="flex:1;">
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">01/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">SEUIL</span> MATIÈRES</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">VÉRIFICATION STOCK</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li><strong>500</strong> feuilles A4 &amp; <strong>250</strong> carton 250g</li>
+                <li><strong>250</strong> pochettes &amp; colle</li>
+                <li><strong>30</strong> illus./dos chez l’imprimeur</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">RÔLE : LOGISTIQUE</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">02/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">ACHAT</span> RÉAPPRO.</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">COMMANDE FOURNISSEUR</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Déclenchée si seuil critique atteint</li>
+                <li>Envoi bon → réception atelier</li>
+                <li>Stock Odoo incrémenté</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">FOURNISSEUR / IMPRIMEUR</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">03/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">ATELIER</span> MONTAGE</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">ASSEMBLAGE CARTES</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Cartes déjà imprimées ? Sinon prod.</li>
+                <li>Collage face + fond sur 250 g/m²</li>
+                <li>Plastification &amp; découpe précise</li>
+              </ul>
+            </div>
+            <span class="badge-pink" style="width:fit-content;">RÔLE : PRODUCTION</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">04/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">SORTIE</span> EXPÉDITION</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">BOOSTER / DISPLAY</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Mise en <strong>Booster</strong> ou <strong>Display</strong></li>
+                <li>Déduction exacte des matières</li>
+                <li>Commande prête à expédier</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">BOUCLE INVENTAIRE</span>
+          </div>
+        </div>
+
+        <div class="alert-ok anim d2" style="font-size:1.1cqw;">
+          <strong>BOUCLE FERMÉE BPMN :</strong> chaque fin de production met à jour l’inventaire et relance les achats si un seuil est franchi.
+        </div>
+      </div>
+
+      <!-- PANEL 1 : ÉVÉNEMENT & DEVIS (NOUVEAU FLUX BPMN) -->
+      <div class="bpmn-panel" id="bpmnPanel1">
+        <div class="bpmn-flow-4 anim d1" style="flex:1;">
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">01/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">SITE</span> DEMANDE</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">FORMULAIRE ÉVÉNEMENT</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Choix du canal <strong>Événement</strong></li>
+                <li>Saisie date, lieu &amp; besoins</li>
+                <li>Transmission à l’équipe</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">CLIENT → SITE</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">02/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">OFFRE</span> VALIDATION</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">ÉTUDE &amp; DEVIS</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li><strong>Événement accepté ?</strong></li>
+                <li>Non → e-mail de refus</li>
+                <li>Oui → envoi <strong>e-mail avec devis</strong></li>
+              </ul>
+            </div>
+            <span class="badge-pink" style="width:fit-content;">DÉCISION UMACARDS</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">03/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">ODOO</span> ACCORD</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">FACTURE &amp; PAIEMENT</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li><strong>Devis accepté ?</strong> Sinon refus</li>
+                <li>Oui → <strong>facture du devis</strong></li>
+                <li>Carte, PayPal ou autre moyen</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">ODOO FACTURATION</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">04/</div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">TERRAIN</span> PRESTATION</span>
+              <h3 style="font-size:2.4cqw; margin-top:0.2em;">ANIMATION SUR PLACE</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Confirmation par e-mail envoyée</li>
+                <li><strong>Déroulement événement</strong> (99.99 CHF/h)</li>
+                <li>Clôture de la prestation</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content;">FIN PROCESSUS</span>
+          </div>
+        </div>
+
+        <div class="alert-err anim d2" style="font-size:1.1cqw; border-color:var(--uma-pink);">
+          <strong style="color:var(--uma-pink);">DOUBLE VALIDATION :</strong> <em>événement accepté ?</em> → <em>devis accepté ?</em> · Refus traçables par e-mail.
+        </div>
+      </div>
+
+      <!-- PANEL 2 : VRAI DIAGRAMME BPMN -->
+      <div class="bpmn-panel" id="bpmnPanel2">
+        <div class="card" style="flex:1; display:flex; flex-direction:column; padding:0; overflow:hidden; border-color:var(--uma-pink);">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.45cqw 0.85cqw; background:var(--uma-bg); border-bottom:1px solid var(--uma-border); flex-shrink:0;">
+            <span class="kicker" style="font-size:0.84cqw;"><span class="idx">BPMN 2.0/</span> DIAGRAMME COMPLET (LOGISTIQUE · PRODUCTION · VENTE · CLIENT)</span>
+            <span class="badge-pink" style="font-size:0.74cqw;">PDF VECTORIEL</span>
+          </div>
+          <div style="flex:1 1 0; min-height:0; background:#ffffff;">
+            <iframe id="bpmnRealFrame" src="about:blank" title="Vrai diagramme BPMN UmaCards" style="width:100%; height:100%; border:none; display:block;"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 11 : INCONTOURNABLE B — ÉCOSYSTÈME ODOO (VRAI SITE)
+         ============================================================ -->
+    <section class="slide" data-substeps="2">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">11/</span> INCONTOURNABLE B — ERP ODOO</span>
+          <h2>ÉCOSYSTÈME ODOO (EDU-UMACARDS.ODOO.COM)</h2>
+        </div>
+        <div class="head-meta">7 MODULES · <span>9 NOMENCLATURES MRP</span></div>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch; grid-template-columns: 0.76fr 1.24fr;">
+        <div style="display:flex; flex-direction:column; gap:0.95cqh; min-height:0;">
+          <div class="card anim d2" style="padding:1.05cqw 1.2cqw;">
+            <span class="kicker" style="font-size:1.0cqw;"><span class="idx">01/</span> MODULES &amp; DONNÉES</span>
+            <ul class="clean" style="margin-top:0.75cqh; gap:0.65cqh;">
+              <li style="font-size:1.04cqw;"><span class="bullet">›</span><strong>7 Modules :</strong> Website, eCommerce, Ventes, Abonnements, Stock, MRP, Factures.</li>
+              <li style="font-size:1.04cqw;"><span class="bullet">›</span><strong>2 Listes :</strong> <code style="color:var(--uma-pink);">Par défaut</code> &amp; <code style="color:var(--uma-pink);">Abonné (-10 %)</code>.</li>
+              <li style="font-size:1.04cqw;"><span class="bullet">›</span><strong>Fournisseurs :</strong> <strong>Viking</strong> &amp; <strong>ETML Store</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="card anim d3" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:1.05cqw 1.2cqw;">
+            <div>
+              <span class="kicker" style="font-size:1.0cqw;"><span class="idx">02/</span> CASCADE MRP (9 BOM)</span>
+              <div style="margin-top:0.7cqh; font-size:0.94cqw; line-height:1.58; border:1px solid var(--uma-border); background:var(--uma-bg); padding:0.75cqw 0.88cqw;">
+                <div><strong style="color:var(--uma-pink);">N1.</strong> 80g + Impression → <strong>Face / Back</strong></div>
+                <div><strong style="color:var(--uma-pink);">N2.</strong> Face + Back + 250g + Spray → <strong>Sheet</strong></div>
+                <div><strong style="color:var(--uma-pink);">N3.</strong> Sheet + Plastifier → <strong>9 Cards</strong></div>
+                <div><strong style="color:var(--uma-pink);">N4.</strong> 9 Cards + Blister → <strong>Booster</strong></div>
+                <div><strong style="color:var(--uma-pink);">N5.</strong> 180 Cards + 20 Blisters → <strong>Display</strong></div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5cqw;">
+              <button type="button" class="btn-uma is-active odoo-tab" data-sub-btn="0" data-url="https://edu-umacards.odoo.com/">01/ ACCUEIL SITE</button>
+              <button type="button" class="btn-uma odoo-tab" data-sub-btn="1" data-url="https://edu-umacards.odoo.com/shop">02/ BOUTIQUE /SHOP</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card anim d4" style="display:flex; flex-direction:column; padding:0; overflow:hidden; border-color:var(--uma-pink);">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:0.5cqw 0.85cqw; background:var(--uma-bg); border-bottom:1px solid var(--uma-border); flex-shrink:0;">
+            <span class="kicker" style="font-size:0.84cqw;"><span class="idx">SITE WEB/</span> <span id="odooUrlText">https://edu-umacards.odoo.com/</span></span>
+            <span class="badge-pink" style="font-size:0.74cqw;">SITE ODOO</span>
+          </div>
+          <div style="flex:1 1 0; min-height:0; position:relative; overflow:hidden; background:#0f0e0c;">
+            <iframe id="odooSiteFrame" src="about:blank" title="Site Odoo UmaCards" style="display:none; width:192%; height:192%; border:none; transform:scale(0.5208); transform-origin:top left; background:#0f0e0c;"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 12 : INCONTOURNABLE B — PROCESSUS ODOO BOUT-EN-BOUT
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">12/</span> INCONTOURNABLE B — DÉMONSTRATION ODOO</span>
+          <h2>EXÉCUTION D’UNE COMMANDE DANS ODOO</h2>
+        </div>
+        <div class="head-meta">PREUVE : <span>DE LA VENTE À LA FACTURE</span></div>
+      </div>
+
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:1.4cqh;">
+        <div class="bpmn-flow anim d2" style="flex:1;">
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">01/</div>
+              <h3 style="font-size:2.1cqw; margin-top:0.2em;">DEVIS / COMMANDE</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Panier <strong>FR / EN / JP</strong> ou devis tournoi</li>
+                <li>Validation &amp; confirmation client</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">MODULE VENTES</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">02/</div>
+              <h3 style="font-size:2.1cqw; margin-top:0.2em;">CONTRÔLE MATIÈRES</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Stock papier 80g / 250g</li>
+                <li>Plastification, colle &amp; blisters</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">MODULE STOCK</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">03/</div>
+              <h3 style="font-size:2.1cqw; margin-top:0.2em;">BON FOURNISSEUR</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Achat <strong>Viking</strong> / <strong>ETML Store</strong></li>
+                <li>Contrôle du solde <strong>Bank</strong></li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">MODULE ACHATS</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">04/</div>
+              <h3 style="font-size:2.1cqw; margin-top:0.2em;">ORDRE FABRICATION</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>9 nomenclatures en cascade</li>
+                <li>Déduction exacte des matières</li>
+              </ul>
+            </div>
+            <span class="badge-pink" style="width:fit-content; font-size:0.82cqw;">MODULE MRP</span>
+          </div>
+          <div class="bpmn-arrow">›</div>
+          <div class="bpmn-step">
+            <div>
+              <div class="step-num">05/</div>
+              <h3 style="font-size:2.1cqw; margin-top:0.2em;">EXPÉDITION &amp; FACTURE</h3>
+              <hr class="sep" />
+              <ul class="bpmn-points">
+                <li>Bon de livraison <strong>La Poste</strong></li>
+                <li>Facture électronique comptable</li>
+              </ul>
+            </div>
+            <span class="badge-outline" style="width:fit-content; font-size:0.82cqw;">FACTURATION</span>
+          </div>
+        </div>
+
+        <div class="card anim d3" style="display:flex; align-items:center; justify-content:space-between; padding:1.05cqw 1.3cqw; border-color:var(--uma-pink); flex-shrink:0;">
+          <span class="kicker" style="font-size:1.05cqw;"><span class="idx">ODOO/</span> CHAÎNE COMPLÈTE INTÉGRÉE</span>
+          <span style="font-size:1.08cqw; font-weight:700;">Ventes → Stock matières → Achats fournisseurs → Ordre MRP → Livraison &amp; Facture</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 13 : APPLICATION ATELIER (RÉPLIQUE LIVE + DÉMO BOUCLE SOURIS)
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">13/</span> OUTIL ATELIER — C# WPF (.NET 8)</span>
+          <h2>APPLICATION FABRICATION_UMACARDS</h2>
+        </div>
+        <div class="head-meta">API : <span>ODOO JSON-RPC</span></div>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch; grid-template-columns: 0.44fr 1.56fr; gap: 1.0cqw;">
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:0.75cqh; min-height:0;">
+          <div class="card anim d2" style="flex:1; padding:0.9cqw 1.05cqw; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="kicker" style="font-size:0.95cqw;"><span class="idx">01/</span> ARCHITECTURE C#</span>
+              <ul class="clean" style="margin-top:0.75cqh; gap:0.72cqh;">
+                <li style="font-size:0.92cqw;"><span class="bullet">01/</span><strong>Impression A4/A3 :</strong> 9 cartes · Dos · Boosters 2/page · Display A3</li>
+                <li style="font-size:0.92cqw;"><span class="bullet">02/</span><strong>Explosion MRP :</strong> 5 étapes · Réutilisation semi-finis</li>
+                <li style="font-size:0.92cqw;"><span class="bullet">03/</span><strong>Achats &amp; débit :</strong> PO auto · Facture · Solde banque</li>
+                <li style="font-size:0.92cqw;"><span class="bullet">04/</span><strong>Multi-langues :</strong> <code style="color:var(--uma-pink);">FR / EN / JP</code> · <code style="color:var(--uma-pink);">stock_langues.json</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- RÉPLIQUE EXACTE DE FABRICATION_UMACARDS -->
+        <div class="wpf-shell anim d3" id="umaAppMockup" style="position:relative;">
+          <!-- PDF PREVIEW MODAL -->
+          <div class="wpf-pdf-modal" id="wpfPdfModal">
+            <div class="wpf-pdf-dialog">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--uma-border); padding-bottom:0.4cqw;">
+                <div>
+                  <div style="font-size:0.56cqw; font-weight:700; color:var(--uma-pink);">APERÇU DU PDF GÉNÉRÉ (300 DPI)</div>
+                  <div class="display-font" id="wpfPdfModalTitle" style="font-size:1.35cqw; font-weight:800;">PLAN_FABRICATION_JP_A4.PDF</div>
+                </div>
+                <button type="button" class="wpf-btn wpf-btn-pink" id="wpfPdfCloseBtn">FERMER</button>
+              </div>
+              <div class="wpf-pdf-viewer" id="wpfPdfViewer"></div>
+              <div id="wpfPdfModalNote" style="font-size:0.6cqw; color:var(--uma-pink); font-weight:700;"></div>
+            </div>
+          </div>
+
+          <!-- Titlebar + Tabs -->
+          <div class="wpf-titlebar">
+            <div class="wpf-brand">
+              <span class="uma-logo" style="font-size:1.35cqw;"><span class="uma-w">UMA</span><span class="uma-p">CARDS</span></span>
+              <span style="opacity:0.35;">|</span>
+              <span style="font-size:0.62cqw; font-weight:700;">FABRICATION // LAUSANNE</span>
+              <div class="wpf-tabs">
+                <button type="button" class="wpf-tab is-active" id="wpfTab0"><span class="idx">01/</span>FABRICATION</button>
+                <button type="button" class="wpf-tab" id="wpfTab1"><span class="idx">02/</span>STOCK LANGUES</button>
+                <button type="button" class="wpf-tab" id="wpfTab2"><span class="idx">03/</span>INVENTAIRE ODOO</button>
+                <button type="button" class="wpf-tab" id="wpfTab3"><span class="idx">04/</span><span id="wpfLogTabLabel">JOURNAL (6)</span></button>
+              </div>
+            </div>
+            <div class="wpf-chrome-btns">
+              <span class="wpf-btn" style="margin-right:0.6cqw; padding:0.22em 0.55em; font-size:0.58cqw;">ACTUALISER</span>
+              <span class="wpf-chrome-btn">—</span>
+              <span class="wpf-chrome-btn">□</span>
+              <span class="wpf-chrome-btn">×</span>
+            </div>
+          </div>
+
+          <!-- 4 KPIs -->
+          <div class="wpf-kpis">
+            <div class="wpf-kpi">
+              <div style="font-size:0.58cqw; font-weight:700;"><span style="color:var(--uma-pink);">01/</span> TRÉSORERIE</div>
+              <div class="wpf-kpi-val" id="wpfKpiTreasury">12'450.00 CHF</div>
+              <div class="wpf-kpi-sub" id="wpfKpiTreasurySub">BANQUE 12'450.00 | ATTENTE 0.00</div>
+            </div>
+            <div class="wpf-kpi">
+              <div style="font-size:0.58cqw; font-weight:700;"><span style="color:var(--uma-pink);">02/</span> COMPTE ODOO</div>
+              <div class="wpf-kpi-val">BANK</div>
+              <span class="wpf-badge-ok">CONNECTÉ</span>
+            </div>
+            <div class="wpf-kpi">
+              <div style="font-size:0.58cqw; font-weight:700;"><span style="color:var(--uma-pink);">03/</span> STOCK MULTI-LANGUES</div>
+              <span class="wpf-badge-ok" id="wpfKpiSyncBadge">SYNCHRONISÉ</span>
+              <div class="wpf-kpi-sub" id="wpfKpiSyncSub">STOCK_LANGUES.JSON CONFORME</div>
+            </div>
+            <div class="wpf-kpi">
+              <div style="font-size:0.58cqw; font-weight:700;"><span style="color:var(--uma-pink);">04/</span> CATALOGUE MRP</div>
+              <div class="wpf-kpi-val">6 PRODUITS FINIS</div>
+              <div class="wpf-kpi-sub">LANGUES : FR / EN / JP</div>
+            </div>
+          </div>
+
+          <!-- Views Container -->
+          <div class="wpf-body">
+            <!-- VUE 01: FABRICATION -->
+            <div class="wpf-view is-active" id="wpfView0">
+              <div class="wpf-fab-grid">
+                <!-- Left: Tous les Produits + Qté -->
+                <div style="display:flex; flex-direction:column; gap:0.42cqw; min-height:0;">
+                  <div class="wpf-card" style="flex:1; display:flex; flex-direction:column; gap:0.3cqw; min-height:0; overflow:hidden;">
+                    <div>
+                      <div style="font-size:0.54cqw; font-weight:700;"><span style="color:var(--uma-pink);">01/</span> PRODUIT FINI À FABRIQUER</div>
+                      <div class="display-font" style="font-size:1.12cqw; font-weight:800;">CATALOGUE ODOO</div>
+                    </div>
+                    <div style="display:flex; gap:0.24cqw; flex-shrink:0;">
+                      <button type="button" class="wpf-btn is-active" id="wpfLangAll">TOUS</button>
+                      <button type="button" class="wpf-btn" id="wpfLangFr">FR</button>
+                      <button type="button" class="wpf-btn" id="wpfLangEn">EN</button>
+                      <button type="button" class="wpf-btn" id="wpfLangJp">JP</button>
+                    </div>
+                    <div style="background:#0f0e0c; border:1px solid var(--uma-border-strong); height:1.45cqw; padding:0 0.4cqw; display:flex; align-items:center; font-size:0.56cqw; opacity:0.55; flex-shrink:0;">Rechercher...</div>
+                    <div style="display:flex; flex-direction:column; gap:0.22cqw; overflow-y:auto; flex:1; min-height:0;" id="wpfProdList">
+                      <button type="button" class="wpf-prod-item" id="wpfProdBoosterEn" data-lang="EN">
+                        <div><div style="font-weight:700;">Booster Pack (EN)</div><div style="font-size:0.52cqw; opacity:0.75;">STOCK: 0</div></div>
+                        <span style="border:1px solid var(--uma-border-strong); padding:0.12em 0.36em; color:var(--uma-pink); font-weight:700;">EN</span>
+                      </button>
+                      <button type="button" class="wpf-prod-item is-selected" id="wpfProdBoosterFr" data-lang="FR">
+                        <div><div style="font-weight:700;">Booster Pack (FR)</div><div style="font-size:0.52cqw; opacity:0.75;" id="wpfStockBoosterFr">STOCK: 0</div></div>
+                        <span style="border:1px solid var(--uma-border-strong); padding:0.12em 0.36em; color:var(--uma-pink); font-weight:700;">FR</span>
+                      </button>
+                      <button type="button" class="wpf-prod-item" id="wpfProdBoosterJp" data-lang="JP">
+                        <div><div style="font-weight:700;">Booster Pack (JP)</div><div style="font-size:0.52cqw; opacity:0.75;" id="wpfStockBoosterJp">STOCK: 0</div></div>
+                        <span style="border:1px solid var(--uma-border-strong); padding:0.12em 0.36em; color:var(--uma-pink); font-weight:700;">JP</span>
+                      </button>
+                      <button type="button" class="wpf-prod-item" id="wpfProdDisplayEn" data-lang="EN">
+                        <div><div style="font-weight:700;">Display Pack (EN)</div><div style="font-size:0.52cqw; opacity:0.75;">STOCK: 0</div></div>
+                        <span style="border:1px solid var(--uma-border-strong); padding:0.12em 0.36em; color:var(--uma-pink); font-weight:700;">EN</span>
+                      </button>
+                      <button type="button" class="wpf-prod-item" id="wpfProdDisplayFr" data-lang="FR">
+                        <div><div style="font-weight:700;">Display Pack (FR)</div><div style="font-size:0.52cqw; opacity:0.75;">STOCK: 0</div></div>
+                        <span style="border:1px solid var(--uma-border-strong); padding:0.12em 0.36em; color:var(--uma-pink); font-weight:700;">FR</span>
+                      </button>
+                      <button type="button" class="wpf-prod-item" id="wpfProdDisplayJp" data-lang="JP">
+                        <div><div style="font-weight:700;">Display Pack (JP)</div><div style="font-size:0.52cqw; opacity:0.75;">STOCK: 0</div></div>
+                        <span style="border:1px solid var(--uma-border-strong); padding:0.12em 0.36em; color:var(--uma-pink); font-weight:700;">JP</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="wpf-card" style="flex-shrink:0;">
+                    <div style="font-size:0.54cqw; font-weight:700; margin-bottom:0.24cqw;"><span style="color:var(--uma-pink);">02/</span> QUANTITÉ À FABRIQUER</div>
+                    <div style="display:grid; grid-template-columns:2.2cqw 1fr 2.2cqw; gap:0.25cqw; margin-bottom:0.24cqw;">
+                      <button type="button" class="wpf-btn" id="wpfQtyMinus">-1</button>
+                      <div id="wpfQtyVal" style="background:#0f0e0c; border:1px solid var(--uma-border-strong); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.78cqw;">1</div>
+                      <button type="button" class="wpf-btn" id="wpfQtyPlus">+1</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.25cqw;">
+                      <span class="wpf-btn" style="text-align:center; padding:0.24em 0;">+5</span>
+                      <span class="wpf-btn" style="text-align:center; padding:0.24em 0;">+10</span>
+                      <span class="wpf-btn" style="text-align:center; padding:0.24em 0;">+25</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Étape 1 Impression + Étape 2 MRP + Étape 3 Achats & Validation -->
+                <div style="display:flex; flex-direction:column; gap:0.38cqw; min-height:0; overflow:hidden;">
+                  <div class="wpf-busy" id="wpfBusyBar">
+                    <div style="font-size:0.56cqw; font-weight:700;"><span style="color:var(--uma-pink);">SYNC/</span> <span id="wpfBusyText">TRAITEMENT EN COURS...</span></div>
+                    <div class="wpf-busy-track"><div class="wpf-busy-bar"></div></div>
+                  </div>
+                  <div class="wpf-toast" id="wpfPdfToast">PDF GÉNÉRÉ</div>
+
+                  <!-- Étape 1: Impression A4 / A3 -->
+                  <div class="wpf-card" style="flex-shrink:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.18cqw;">
+                      <div style="font-size:0.58cqw; font-weight:700;"><span style="color:var(--uma-pink);">01/</span> IMPRESSION BOOSTERS &amp; PLANCHES (ÉTAPE 1)</div>
+                      <span class="wpf-btn" style="font-size:0.5cqw; padding:0.18em 0.42em;">OUVRIR DOSSIER SORTIE</span>
+                    </div>
+                    <div id="wpfPrintSummary" style="font-size:0.56cqw; color:var(--uma-pink); font-weight:700; margin-bottom:0.28cqw;">
+                      A4 : 1× Face Cards (9 cartes) · 1× page(s) Booster A4 (2/page) | A3 : NON REQUIS
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.38cqw;">
+                      <button type="button" class="wpf-btn wpf-btn-pink" id="wpfBtnA4">PDF A4 ADAPTÉ (CARTES / BOOSTERS)</button>
+                      <button type="button" class="wpf-btn" id="wpfBtnA3" disabled>PDF A3 DISPLAY (BAC A3)</button>
+                    </div>
+                  </div>
+
+                  <!-- Étape 2: Plan MRP -->
+                  <div class="wpf-card" style="flex:1; display:flex; flex-direction:column; gap:0.24cqw; min-height:0; overflow:hidden;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <div>
+                        <div style="font-size:0.54cqw; font-weight:700;"><span style="color:var(--uma-pink);">02/</span> FEUILLE DE FABRICATION MRP</div>
+                        <div class="display-font" id="wpfPlanTitle" style="font-size:1.15cqw; font-weight:800;">1 × BOOSTER PACK (FR)</div>
+                      </div>
+                      <div style="display:flex; gap:0.3cqw; align-items:center;">
+                        <span id="wpfPlanLang" style="border:1px solid var(--uma-border-strong); padding:0.14em 0.42em; font-size:0.54cqw; font-weight:700;">LANGUE : FR</span>
+                        <span id="wpfPlanBadge" style="border:1px solid var(--uma-pink); padding:0.14em 0.42em; font-size:0.54cqw; color:var(--uma-pink); font-weight:700;">6 ÉTAPE(S)</span>
+                      </div>
+                    </div>
+                    <div id="wpfStepsList" style="display:flex; flex-direction:column; gap:0.22cqw; overflow-y:auto;">
+                      <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;">
+                        <span style="color:var(--uma-pink); font-weight:700;">01/</span>
+                        <div>
+                          <div style="font-weight:700;">FABRIQUER 1 × Face Cards [FR]</div>
+                          <div style="font-size:0.52cqw; opacity:0.78;">→ 1 Units · Papier A4 blanc 80 g/m² + Impression (Stock initial: 2)</div>
+                        </div>
+                        <span class="wpf-badge-ok" style="margin:0;">OK</span>
+                      </div>
+                      <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;">
+                        <span style="color:var(--uma-pink); font-weight:700;">02/</span>
+                        <div>
+                          <div style="font-weight:700;">FABRIQUER 1 × Sheet [FR]</div>
+                          <div style="font-size:0.52cqw; opacity:0.78;">→ Back Cards (9) · Face Cards [FR] · Papier 250 g/m² (22) · 2 ml Colle spray</div>
+                        </div>
+                        <span class="wpf-badge-ok" style="margin:0;">OK</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Étape 3: Commande auto matières premières & Validation -->
+                  <div class="wpf-card" style="flex-shrink:0; display:flex; flex-direction:column; gap:0.26cqw;">
+                    <div style="font-size:0.54cqw; font-weight:700;"><span style="color:var(--uma-pink);">03/</span> MATIÈRES PREMIÈRES À COMMANDER &amp; TRÉSORERIE</div>
+                    <div id="wpfNoPurchaseBox" style="background:var(--uma-ok-bg); border:1px solid var(--uma-ok-border); padding:0.24cqw 0.45cqw; font-size:0.56cqw; font-weight:700;">
+                      AUCUNE MATIÈRE PREMIÈRE MANQUANTE — STOCK SUFFISANT.
+                    </div>
+                    <div id="wpfPurchaseBox" style="display:none; flex-direction:column; gap:0.2cqw;">
+                      <div class="wpf-table-row" style="grid-template-columns:1.8fr 0.9fr 0.7fr 0.8fr; border-color:var(--uma-pink); background:var(--uma-err-bg);">
+                        <span style="font-weight:700;">Papier A4 blanc 80 g/m² <span style="color:var(--uma-pink);">(-2)</span></span>
+                        <span>Viking</span>
+                        <span>100 Sheets</span>
+                        <span style="font-weight:700; text-align:right;">18.00 CHF</span>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; font-size:0.56cqw; font-weight:700;">
+                        <span>DÉBIT AUTO : <strong style="color:var(--uma-pink);">-18.00 CHF</strong></span>
+                        <span id="wpfAfterBalanceText">SOLDE APRÈS : 12'432.00 CHF</span>
+                      </div>
+                    </div>
+                    <button type="button" class="wpf-btn wpf-btn-pink" id="wpfValidateBtn" style="width:100%; padding:0.38em 0.6em;">VALIDER COMMANDE, DÉBIT &amp; FABRICATION DANS ODOO</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VUE 02: STOCK LANGUES -->
+            <div class="wpf-view" id="wpfView1">
+              <div class="wpf-card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:0.25cqw; overflow:hidden;">
+                <div>
+                  <div style="font-size:0.54cqw; font-weight:700;"><span style="color:var(--uma-pink);">01/</span> RÉPARTITION MULTI-LANGUES</div>
+                  <div class="display-font" style="font-size:1.22cqw; font-weight:800;">SYNCHRONISATION STOCK_LANGUES.JSON</div>
+                  <div style="font-size:0.52cqw; color:var(--uma-pink);">FICHIER : C:\Users\ps00xbh\Desktop\UmaCards\fabrication_umacards\app\stock_langues.json</div>
+                </div>
+                <div style="display:grid; grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr; font-size:0.54cqw; font-weight:700; color:var(--uma-pink); padding:0 0.55cqw;">
+                  <span>COMPOSANT</span><span style="text-align:right;">TOTAL ODOO</span><span style="text-align:right;">TOTAL LOCAL</span><span style="padding-left:0.6cqw;">RÉPARTITION PAR LANGUE</span><span>STATUT</span><span style="text-align:right;">ACTION</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:0.22cqw; flex:1; justify-content:center;">
+                  <div class="wpf-table-row" id="wpfSyncRowFace" style="grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr; border-color:var(--uma-pink);">
+                    <span style="font-weight:700;">Face Cards</span><span style="text-align:right; font-weight:700;">10</span><span id="wpfSyncLocalFace" style="text-align:right; font-weight:700;">9</span>
+                    <div id="wpfSyncCellsFace" style="padding-left:0.6cqw;"><span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">9</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span></div>
+                    <div><span class="wpf-badge-err" id="wpfSyncBadgeFace" style="margin:0;">ÉCART +1</span></div>
+                    <button type="button" class="wpf-btn" id="wpfAutoBalanceBtn">AUTO-ÉQUIL.</button>
+                  </div>
+                  <div class="wpf-table-row" style="grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr;">
+                    <span style="font-weight:700;">Sheet</span><span style="text-align:right; font-weight:700;">3</span><span style="text-align:right; font-weight:700;">3</span>
+                    <div style="padding-left:0.6cqw;"><span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">3</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span></div>
+                    <div><span class="wpf-badge-ok" style="margin:0;">SYNCHRONISÉ</span></div><span class="wpf-btn" style="text-align:center;">AUTO-ÉQUIL.</span>
+                  </div>
+                  <div class="wpf-table-row" style="grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr;">
+                    <span style="font-weight:700;">Plastified sheet</span><span style="text-align:right; font-weight:700;">8</span><span style="text-align:right; font-weight:700;">8</span>
+                    <div style="padding-left:0.6cqw;"><span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">8</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span></div>
+                    <div><span class="wpf-badge-ok" style="margin:0;">SYNCHRONISÉ</span></div><span class="wpf-btn" style="text-align:center;">AUTO-ÉQUIL.</span>
+                  </div>
+                  <div class="wpf-table-row" style="grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr;">
+                    <span style="font-weight:700;">Cards</span><span style="text-align:right; font-weight:700;">0</span><span style="text-align:right; font-weight:700;">0</span>
+                    <div style="padding-left:0.6cqw;"><span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span></div>
+                    <div><span class="wpf-badge-ok" style="margin:0;">SYNCHRONISÉ</span></div><span class="wpf-btn" style="text-align:center;">AUTO-ÉQUIL.</span>
+                  </div>
+                  <div class="wpf-table-row" style="grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr;">
+                    <span style="font-weight:700;">Booster Blister</span><span style="text-align:right; font-weight:700;">12</span><span style="text-align:right; font-weight:700;">12</span>
+                    <div style="padding-left:0.6cqw;"><span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">11</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">1</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span></div>
+                    <div><span class="wpf-badge-ok" style="margin:0;">SYNCHRONISÉ</span></div><span class="wpf-btn" style="text-align:center;">AUTO-ÉQUIL.</span>
+                  </div>
+                  <div class="wpf-table-row" style="grid-template-columns:1.15fr 0.55fr 0.55fr 1.85fr 0.9fr 0.75fr;">
+                    <span style="font-weight:700;">Display Blister</span><span style="text-align:right; font-weight:700;">1</span><span style="text-align:right; font-weight:700;">1</span>
+                    <div style="padding-left:0.6cqw;"><span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">1</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span></div>
+                    <div><span class="wpf-badge-ok" style="margin:0;">SYNCHRONISÉ</span></div><span class="wpf-btn" style="text-align:center;">AUTO-ÉQUIL.</span>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.56cqw; font-weight:700; color:var(--uma-pink);" id="wpfSyncHint">CHAQUE LIGNE DOIT AVOIR TOTAL LOCAL = TOTAL ODOO AVANT SAUVEGARDE.</span>
+                  <button type="button" class="wpf-btn wpf-btn-pink" id="wpfSaveSyncBtn">ENREGISTRER STOCK_LANGUES.JSON</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- VUE 03: INVENTAIRE ODOO -->
+            <div class="wpf-view" id="wpfView2">
+              <div class="wpf-card" style="flex:1; display:flex; flex-direction:column; gap:0.26cqw; overflow:hidden;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                  <div>
+                    <div style="font-size:0.54cqw; font-weight:700;"><span style="color:var(--uma-pink);">01/</span> INVENTAIRE COMPLET</div>
+                    <div class="display-font" style="font-size:1.22cqw; font-weight:800;">TOUS LES PRODUITS &amp; COMPOSANTS ODOO</div>
+                  </div>
+                  <div style="background:#0f0e0c; border:1px solid var(--uma-border-strong); width:11cqw; height:1.4cqw;"></div>
+                </div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr; color:var(--uma-pink); font-weight:700; background:transparent; border:none;">
+                  <span>ID</span><span>PRODUIT</span><span>CATÉGORIE</span><span>LANGUE</span><span>STOCK</span><span>UNITÉ</span><span>COÛT</span>
+                </div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">63</span><span>Back Cards</span><span>COMPOSANT / SEMI-FINI</span><span>--</span><span>9</span><span>Units</span><span>0.00</span></div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">61</span><span>Booster Blister</span><span>COMPOSANT / SEMI-FINI</span><span>MULTI</span><span>12</span><span>Units</span><span>0.00</span></div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">46</span><span>Booster Pack (EN)</span><span>PRODUIT FINI</span><span>EN</span><span>0</span><span>Units</span><span>0.00</span></div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">45</span><span>Booster Pack (FR)</span><span>PRODUIT FINI</span><span>FR</span><span>0</span><span>Units</span><span>0.00</span></div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">47</span><span>Booster Pack (JP)</span><span>PRODUIT FINI</span><span>JP</span><span id="wpfInvBoosterJp">0</span><span>Units</span><span>0.00</span></div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">58</span><span>Colle spray</span><span>COMPOSANT / SEMI-FINI</span><span>--</span><span>0.25</span><span>colle spray</span><span>13.90</span></div>
+                <div class="wpf-table-row" style="grid-template-columns:0.4fr 1.8fr 1.3fr 0.6fr 0.6fr 0.8fr 0.6fr;"><span style="color:var(--uma-pink);">60</span><span>Display Blister</span><span>COMPOSANT / SEMI-FINI</span><span>MULTI</span><span>1</span><span>Units</span><span>0.00</span></div>
+              </div>
+            </div>
+
+            <!-- VUE 04: JOURNAL -->
+            <div class="wpf-view" id="wpfView3">
+              <div class="wpf-card" style="flex:1; display:flex; flex-direction:column; gap:0.28cqw; overflow:hidden;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <div style="font-size:0.54cqw; font-weight:700;"><span style="color:var(--uma-pink);">01/</span> JOURNAL DES OPÉRATIONS</div>
+                    <div class="display-font" style="font-size:1.22cqw; font-weight:800;">TRAÇABILITÉ RPC ODOO &amp; SYNCHRONISATION</div>
+                  </div>
+                  <div style="display:flex; gap:0.3cqw;">
+                    <span class="wpf-btn">COPIER</span>
+                    <span class="wpf-btn">EFFACER</span>
+                  </div>
+                </div>
+                <div id="wpfLogsList" style="display:flex; flex-direction:column; gap:0.24cqw;">
+                  <div class="wpf-table-row" style="grid-template-columns:4cqw 3cqw 1fr; border-left:3px solid #2ecc71;">
+                    <span>09:11:45</span><span style="color:#2ecc71; font-weight:700;">OK</span><span>Odoo chargé : 6 produits finis, trésorerie 12'450.00 CHF.</span>
+                  </div>
+                  <div class="wpf-table-row" style="grid-template-columns:4cqw 3cqw 1fr; border-left:3px solid var(--uma-border);">
+                    <span>09:11:41</span><span style="color:var(--uma-pink); font-weight:700;">INFO</span><span>Chargement des données Odoo...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 14 : CONCLUSION & QUESTIONS
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-head anim d1">
+        <div>
+          <span class="kicker"><span class="idx">14/</span> CONCLUSION MODULE ICT 254</span>
+          <h2>BILAN D’ENTREPRISE &amp; QUESTIONS</h2>
+        </div>
+        <div class="head-meta">STATUT : <span>100 % OPÉRATIONNEL</span></div>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div class="card anim d2" style="display:flex; flex-direction:column; justify-content:center; padding:1.6cqw;">
+          <span class="kicker"><span class="idx">01/</span> MAÎTRISE DU PROJET</span>
+          <h3 style="margin:0.3em 0 0.5em; font-size:3.1cqw;">VIABLE, TRAÇABLE ET PRÊT À PRODUIRE.</h3>
+          <ul class="clean" style="margin-top:0.7cqh; gap:1.3cqh;">
+            <li style="font-size:1.28cqw;"><span class="bullet">✓</span><strong>Modèle économique :</strong> rentable dès l’An 1 (<strong>+194'647.28 CHF</strong>).</li>
+            <li style="font-size:1.28cqw;"><span class="bullet">✓</span><strong>Processus BPMN 2.0 :</strong> Logistique, Production, Vente &amp; Événements.</li>
+            <li style="font-size:1.28cqw;"><span class="bullet">✓</span><strong>Odoo &amp; App C# :</strong> flux bout-en-bout démontré en conditions réelles.</li>
+            <li style="font-size:1.28cqw;"><span class="bullet">✓</span><strong>Durabilité :</strong> 10 valeurs démontrables (planche 3×3, 0 invendu).</li>
+          </ul>
+        </div>
+
+        <div class="card anim d3" style="border-color:var(--uma-pink); display:flex; flex-direction:column; justify-content:center; padding:1.8cqw;">
+          <span class="uma-logo" style="font-size:4.8cqw;"><span class="uma-w">UMA</span><span class="uma-p">CARDS</span></span>
+          <div style="margin-top:0.5em;">
+            <span class="badge-pink" style="font-size:1.05cqw; padding:0.35em 0.85em;">MERCI — PLACE AUX QUESTIONS</span>
+          </div>
+          <hr class="sep" style="margin:1.7cqh 0;" />
+          <div style="display:flex; flex-direction:column; gap:1.4cqh; font-size:1.22cqw;">
+            <div>
+              <span class="kicker" style="font-size:0.96cqw;"><span class="idx">01/</span> BOUTIQUE ODOO</span>
+              <div style="margin-top:0.18em; font-weight:700;">https://edu-umacards.odoo.com</div>
+            </div>
+            <div>
+              <span class="kicker" style="font-size:0.96cqw;"><span class="idx">02/</span> PROTOTYPE JEU</span>
+              <div style="margin-top:0.18em; font-weight:700;">https://github.com/EsteEscher/Uma-tcg-Game</div>
+            </div>
+            <div>
+              <span class="kicker" style="font-size:0.96cqw;"><span class="idx">03/</span> ÉQUIPE</span>
+              <div style="margin-top:0.18em; font-weight:700;">Esteban Escher · Bixente Pouradier · Naël Vuille-Bille</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIRTUAL HUMAN-LIKE CURSOR + CLICK RING + CRAZY TRANSITION FX -->
+    <div class="uma-fx-layer" id="umaFxLayer"></div>
+    <div class="uma-fx-layer" id="umaPopLayer" style="z-index:52;"></div>
+    <div class="click-pulse" id="clickPulse"></div>
+    <svg class="virtual-cursor" id="virtualCursor" viewBox="0 0 28 28" aria-hidden="true">
+      <polygon points="3,2 3,23 9,17.5 14,26 17.5,24 12.5,15.5 21,15.5" fill="#ffffff" stroke="#0f0e0c" stroke-width="2" stroke-linejoin="miter" />
+      <polygon points="5.5,6.5 5.5,16.5 9.2,13.2 14.5,13.2" fill="#ff5ca8" opacity="0.92" />
+    </svg>
+
+    <!-- FOOTER BAR (zero buttons) -->
+    <div class="footer-bar">
+      <span><strong style="color:var(--uma-pink);">UMA</strong>CARDS · MODULE ICT 254 · ETML LAUSANNE</span>
+      <span id="footerPage" style="color:var(--uma-pink);">01 / 14</span>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progress = document.getElementById('topProgress');
+  const footerPage = document.getElementById('footerPage');
+  const cursorEl = document.getElementById('virtualCursor');
+  const pulseEl = document.getElementById('clickPulse');
+
+  let idx = 0;
+  let subIdx = 0;
+
+  const NEXT_KEYS = new Set(['ArrowRight', 'PageDown', 'ArrowDown', ' ', 'Enter', 'MediaTrackNext', 'n', 'N']);
+  const PREV_KEYS = new Set(['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace', 'MediaTrackPrevious', 'p', 'P']);
+  const NEXT_CODES = new Set(['ArrowRight', 'PageDown', 'ArrowDown', 'Space', 'Enter', 'MediaTrackNext']);
+  const PREV_CODES = new Set(['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace', 'MediaTrackPrevious']);
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  /* ---- Slide-specific state setters (also work on direct click) ---- */
+  function setHeroTab(step) {
+    const btns = slides[0].querySelectorAll('.hero-var-btn');
+    const btn = btns[step] || btns[0];
+    btns.forEach((b) => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    document.getElementById('heroVarName').textContent = btn.dataset.name;
+    document.getElementById('heroVarPrice').textContent = btn.dataset.price;
+    document.getElementById('heroVarNote').textContent = btn.dataset.note;
+    document.getElementById('heroShowcaseImg').src = btn.dataset.img;
+  }
+  slides[0].querySelectorAll('.hero-var-btn').forEach((b, i) => {
+    b.addEventListener('click', () => { subIdx = i; setHeroTab(i); });
+  });
+
+  function setSheetTab(step) {
+    const btns = slides[3].querySelectorAll('.sheet-tab');
+    const btn = btns[step] || btns[0];
+    btns.forEach((b) => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    document.getElementById('sheetPreviewImg').src = btn.dataset.src;
+    document.getElementById('sheetCaption').textContent = btn.dataset.caption;
+  }
+  slides[3].querySelectorAll('.sheet-tab').forEach((b, i) => {
+    b.addEventListener('click', () => { subIdx = i; setSheetTab(i); });
+  });
+
+  function setBpmnTab(step) {
+    const btns = slides[9].querySelectorAll('.bpmn-tab');
+    btns.forEach((b, i) => b.classList.toggle('is-active', i === step));
+    document.getElementById('bpmnPanel0').classList.toggle('is-visible', step === 0);
+    document.getElementById('bpmnPanel1').classList.toggle('is-visible', step === 1);
+    document.getElementById('bpmnPanel2').classList.toggle('is-visible', step === 2);
+    const bpmnFrame = document.getElementById('bpmnRealFrame');
+    if (bpmnFrame) {
+      if (idx === 9 && step === 2) {
+        if (!bpmnFrame.getAttribute('src')?.includes('bpmn-reel.pdf')) {
+          bpmnFrame.src = './assets/bpmn-reel.pdf#toolbar=1&view=Fit';
+        }
+      } else if (bpmnFrame.getAttribute('src') !== 'about:blank') {
+        bpmnFrame.src = 'about:blank';
+      }
+    }
+  }
+  slides[9].querySelectorAll('.bpmn-tab').forEach((b, i) => {
+    b.addEventListener('click', () => { subIdx = i; setBpmnTab(i); });
+  });
+
+  function setOdooTab(step) {
+    const btns = slides[10].querySelectorAll('.odoo-tab');
+    const btn = btns[step] || btns[0];
+    btns.forEach((b) => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const frame = document.getElementById('odooSiteFrame');
+    if (frame) {
+      if (idx === 10) {
+        frame.style.display = 'block';
+        if (frame.getAttribute('src') !== btn.dataset.url) {
+          frame.src = btn.dataset.url;
+        }
+      } else {
+        frame.style.display = 'none';
+        if (frame.getAttribute('src') !== 'about:blank') {
+          frame.src = 'about:blank';
+        }
+      }
+    }
+    document.getElementById('odooUrlText').textContent = btn.dataset.url;
+  }
+  slides[10].querySelectorAll('.odoo-tab').forEach((b, i) => {
+    b.addEventListener('click', () => { subIdx = i; setOdooTab(i); });
+  });
+
+  /* ---- Live WPF App Demo Loop (Slide 13) ---- */
+  let demoLoopTimer = null;
+  let demoRunId = 0;
+  let demoLogCount = 6;
+
+  function wpfSwitchTab(tabIdx) {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`wpfTab${i}`)?.classList.toggle('is-active', i === tabIdx);
+      document.getElementById(`wpfView${i}`)?.classList.toggle('is-active', i === tabIdx);
+    }
+  }
+
+  function wpfShowPdfModal(title, note, sheets) {
+    const modal = document.getElementById('wpfPdfModal');
+    const titleEl = document.getElementById('wpfPdfModalTitle');
+    const noteEl = document.getElementById('wpfPdfModalNote');
+    const viewer = document.getElementById('wpfPdfViewer');
+    if (!modal || !viewer) return;
+    titleEl.textContent = title;
+    noteEl.textContent = note;
+    viewer.style.gridTemplateColumns = `repeat(${sheets.length}, 1fr)`;
+    viewer.innerHTML = sheets.map((s) => `
+      <div class="wpf-pdf-sheet">
+        <div class="wpf-pdf-sheet-head"><span>${s.pageLabel}</span><span style="color:var(--uma-pink);">${s.format}</span></div>
+        ${s.pdf
+          ? `<iframe src="${s.pdf}" title="${s.pageLabel}"></iframe>`
+          : `<img src="${s.img}" alt="${s.pageLabel}" />`}
+      </div>`).join('');
+    modal.classList.add('is-open');
+  }
+
+  function wpfClosePdfModal() {
+    document.getElementById('wpfPdfModal')?.classList.remove('is-open');
+    const viewer = document.getElementById('wpfPdfViewer');
+    if (viewer) viewer.innerHTML = '';
+  }
+
+  function wpfAddLog(level, msg) {
+    const list = document.getElementById('wpfLogsList');
+    if (!list) return;
+    demoLogCount++;
+    const label = document.getElementById('wpfLogTabLabel');
+    if (label) label.textContent = `JOURNAL (${demoLogCount})`;
+    const row = document.createElement('div');
+    row.className = 'wpf-table-row';
+    row.style.gridTemplateColumns = '4cqw 3cqw 1fr';
+    row.style.borderLeft = level === 'OK' ? '3px solid #2ecc71' : '3px solid var(--uma-pink)';
+    const now = new Date();
+    const ts = now.toTimeString().slice(0, 8);
+    row.innerHTML = `<span>${ts}</span><span style="color:${level === 'OK' ? '#2ecc71' : 'var(--uma-pink)'}; font-weight:700;">${level}</span><span>${msg}</span>`;
+    list.prepend(row);
+    while (list.children.length > 6) list.removeChild(list.lastChild);
+  }
+
+  function wpfSetToast(msg) {
+    const toast = document.getElementById('wpfPdfToast');
+    if (!toast) return;
+    if (!msg) { toast.classList.remove('is-visible'); return; }
+    toast.textContent = msg;
+    toast.classList.add('is-visible');
+  }
+
+  function wpfSetBusy(msg) {
+    const busy = document.getElementById('wpfBusyBar');
+    const txt = document.getElementById('wpfBusyText');
+    if (!busy || !txt) return;
+    if (!msg) { busy.classList.remove('is-visible'); return; }
+    txt.textContent = msg;
+    busy.classList.add('is-visible');
+  }
+
+  function wpfResetDemoState() {
+    wpfSwitchTab(0);
+    wpfClosePdfModal();
+    wpfSetToast('');
+    wpfSetBusy('');
+    demoLogCount = 6;
+    const logTab = document.getElementById('wpfLogTabLabel');
+    if (logTab) logTab.textContent = 'JOURNAL (6)';
+    document.getElementById('wpfKpiTreasury').textContent = "12'450.00 CHF";
+    document.getElementById('wpfKpiTreasurySub').textContent = "BANQUE 12'450.00 | ATTENTE 0.00";
+    document.getElementById('wpfStockBoosterJp').textContent = 'STOCK: 0';
+    const invJp = document.getElementById('wpfInvBoosterJp');
+    if (invJp) invJp.textContent = '0';
+
+    document.getElementById('wpfLangAll')?.classList.add('is-active');
+    ['wpfLangFr', 'wpfLangEn', 'wpfLangJp'].forEach((id) => document.getElementById(id)?.classList.remove('is-active'));
+    ['wpfProdBoosterEn', 'wpfProdBoosterFr', 'wpfProdBoosterJp', 'wpfProdDisplayEn', 'wpfProdDisplayFr', 'wpfProdDisplayJp'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.style.display = 'flex'; el.classList.toggle('is-selected', id === 'wpfProdBoosterFr'); }
+    });
+    document.getElementById('wpfQtyVal').textContent = '1';
+    document.getElementById('wpfPrintSummary').textContent = 'A4 : 1× Face Cards (9 cartes) · 1× page(s) Booster A4 (2/page) | A3 : NON REQUIS';
+    document.getElementById('wpfBtnA3').disabled = true;
+    document.getElementById('wpfPlanTitle').textContent = '1 × BOOSTER PACK (FR)';
+    document.getElementById('wpfPlanLang').textContent = 'LANGUE : FR';
+    document.getElementById('wpfPlanBadge').textContent = '6 ÉTAPE(S)';
+    document.getElementById('wpfStepsList').innerHTML = `
+      <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;"><span style="color:var(--uma-pink); font-weight:700;">01/</span><div><div style="font-weight:700;">FABRIQUER 1 × Face Cards [FR]</div><div style="font-size:0.52cqw; opacity:0.78;">→ 1 Units · Papier A4 blanc 80 g/m² + Impression (Stock initial: 2)</div></div><span class="wpf-badge-ok" style="margin:0;">OK</span></div>
+      <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;"><span style="color:var(--uma-pink); font-weight:700;">02/</span><div><div style="font-weight:700;">FABRIQUER 1 × Sheet [FR]</div><div style="font-size:0.52cqw; opacity:0.78;">→ Back Cards (9) · Face Cards [FR] · Papier 250 g/m² (22) · 2 ml Colle spray</div></div><span class="wpf-badge-ok" style="margin:0;">OK</span></div>`;
+    document.getElementById('wpfNoPurchaseBox').style.display = 'block';
+    document.getElementById('wpfPurchaseBox').style.display = 'none';
+    document.getElementById('wpfSyncLocalFace').textContent = '9';
+    document.getElementById('wpfSyncCellsFace').innerHTML = '<span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">9</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">0</span></span>';
+    document.getElementById('wpfSyncRowFace').style.borderColor = 'var(--uma-pink)';
+    const b2 = document.getElementById('wpfSyncBadgeFace');
+    b2.className = 'wpf-badge-err';
+    b2.textContent = 'ÉCART +1';
+    const kpiSync = document.getElementById('wpfKpiSyncBadge');
+    kpiSync.className = 'wpf-badge-err';
+    kpiSync.textContent = '1 ÉCART(S)';
+    document.getElementById('wpfKpiSyncSub').textContent = 'CLIQUER POUR SYNCHRONISER →';
+    document.getElementById('wpfSyncHint').textContent = 'CHAQUE LIGNE DOIT AVOIR TOTAL LOCAL = TOTAL ODOO AVANT SAUVEGARDE.';
+  }
+
+  function stopSlide13Loop() {
+    demoRunId++;
+    if (demoLoopTimer) { clearTimeout(demoLoopTimer); demoLoopTimer = null; }
+  }
+
+  function startSlide13Loop() {
+    stopSlide13Loop();
+    const myRun = demoRunId;
+    wpfResetDemoState();
+
+    const steps = [
+      {
+        target: () => document.getElementById('wpfLangJp'),
+        delay: 750,
+        action: () => {
+          ['wpfLangAll', 'wpfLangFr', 'wpfLangEn'].forEach((id) => document.getElementById(id)?.classList.remove('is-active'));
+          document.getElementById('wpfLangJp')?.classList.add('is-active');
+          ['wpfProdBoosterFr', 'wpfProdBoosterEn', 'wpfProdDisplayFr', 'wpfProdDisplayEn'].forEach((id) => {
+            document.getElementById(id).style.display = 'none';
+          });
+          document.getElementById('wpfProdBoosterJp').style.display = 'flex';
+          document.getElementById('wpfProdDisplayJp').style.display = 'flex';
+          document.getElementById('wpfProdBoosterFr').classList.remove('is-selected');
+          document.getElementById('wpfProdBoosterJp').classList.add('is-selected');
+          document.getElementById('wpfPlanTitle').textContent = '1 × BOOSTER PACK (JP)';
+          document.getElementById('wpfPlanLang').textContent = 'LANGUE : JP';
+          document.getElementById('wpfStepsList').innerHTML = `
+            <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;"><span style="color:var(--uma-pink); font-weight:700;">01/</span><div><div style="font-weight:700;">FABRIQUER 1 × Face Cards [JP]</div><div style="font-size:0.52cqw; opacity:0.78;">→ 1 Units · Papier A4 blanc 80 g/m² + Impression (Stock initial: 2)</div></div><span class="wpf-badge-ok" style="margin:0;">OK</span></div>
+            <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;"><span style="color:var(--uma-pink); font-weight:700;">02/</span><div><div style="font-weight:700;">FABRIQUER 1 × Sheet [JP]</div><div style="font-size:0.52cqw; opacity:0.78;">→ Back Cards (9) · Face Cards [JP] · Papier 250 g/m² (22) · 2 ml Colle spray</div></div><span class="wpf-badge-ok" style="margin:0;">OK</span></div>`;
+        }
+      },
+      {
+        target: () => document.getElementById('wpfQtyPlus'),
+        delay: 1000,
+        action: () => {
+          document.getElementById('wpfQtyVal').textContent = '2';
+          document.getElementById('wpfPlanTitle').textContent = '2 × BOOSTER PACK (JP)';
+          document.getElementById('wpfPrintSummary').textContent = 'A4 : 2× Face Cards (9 cartes) · 2× Back Cards (9 dos) · 1× page(s) Booster A4 (2/page) | A3 : NON REQUIS';
+          document.getElementById('wpfStepsList').innerHTML = `
+            <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;"><span style="color:var(--uma-pink); font-weight:700;">01/</span><div><div style="font-weight:700;">FABRIQUER 2 × Face Cards [JP]</div><div style="font-size:0.52cqw; opacity:0.78;">→ 2 Units · Papier A4 blanc 80 g/m² (Stock initial: 2) · MANQUE 2</div></div><span class="wpf-badge-err" style="margin:0;">COMMANDE (-2)</span></div>
+            <div class="wpf-table-row" style="grid-template-columns:2cqw 1fr auto; gap:0.4cqw;"><span style="color:var(--uma-pink); font-weight:700;">02/</span><div><div style="font-weight:700;">FABRIQUER 2 × Booster Blister [JP]</div><div style="font-size:0.52cqw; opacity:0.78;">→ 1 page A4 (2 boosters/page)</div></div><span class="wpf-badge-ok" style="margin:0;">OK</span></div>`;
+          document.getElementById('wpfNoPurchaseBox').style.display = 'none';
+          document.getElementById('wpfPurchaseBox').style.display = 'flex';
+        }
+      },
+      {
+        target: () => document.getElementById('wpfBtnA4'),
+        delay: 1100,
+        action: () => {
+          wpfSetBusy('GÉNÉRATION DU PDF A4 ADAPTÉ AU PLAN MRP...');
+          setTimeout(() => {
+            if (myRun !== demoRunId || idx !== 12) return;
+            wpfSetBusy('');
+            wpfShowPdfModal(
+              'PLAN_FABRICATION_JP_A4.PDF — 5 PAGES À LA SUITE DANS 1 PDF',
+              '2× Face Cards (9 cartes JP) · 2× Back Cards (9 dos) · 1× page Booster A4 déplié (2/page) réunis dans 1 seul PDF',
+              [
+                { pageLabel: 'PAGES 1–2 / 5 : FACE CARDS (9 CARTES)', format: 'A4', img: './assets/sheet-front.jpg' },
+                { pageLabel: 'PAGES 3–4 / 5 : BACK CARDS (9 DOS)', format: 'A4', img: './assets/sheet-back.jpg' },
+                { pageLabel: 'PAGE 5 / 5 : BOOSTER DÉPLIÉ (2/PAGE)', format: 'A4', pdf: './assets/demo-booster-jp-a4.pdf#toolbar=0&navpanes=0&scrollbar=0&view=Fit' }
+              ]
+            );
+            wpfAddLog('OK', 'PDF A4 généré : Plan_Fabrication_JP_A4.pdf');
+          }, 550);
+        }
+      },
+      {
+        target: () => document.getElementById('wpfPdfCloseBtn'),
+        delay: 2200,
+        action: () => wpfClosePdfModal()
+      },
+      {
+        target: () => document.getElementById('wpfValidateBtn'),
+        delay: 1050,
+        action: () => {
+          wpfSetBusy('EXÉCUTION DES ÉCRITURES ODOO (PO + PAIEMENT + STOCK)...');
+          setTimeout(() => {
+            if (myRun !== demoRunId || idx !== 12) return;
+            wpfSetBusy('');
+            document.getElementById('wpfKpiTreasury').textContent = "12'432.00 CHF";
+            document.getElementById('wpfKpiTreasurySub').textContent = "BANQUE 12'432.00 | ATTENTE 0.00";
+            document.getElementById('wpfStockBoosterJp').textContent = 'STOCK: 2';
+            const invJp = document.getElementById('wpfInvBoosterJp');
+            if (invJp) invJp.textContent = '2';
+            document.getElementById('wpfNoPurchaseBox').style.display = 'block';
+            document.getElementById('wpfPurchaseBox').style.display = 'none';
+            wpfSetToast('OPÉRATION VALIDÉE : 2 × BOOSTER PACK (JP) PRODUITS · STOCK MIS À JOUR (0 → 2)');
+            wpfAddLog('OK', 'PO Viking (-18.00 CHF) · Stock Booster Pack (JP) → 2 Units.');
+          }, 700);
+        }
+      },
+      {
+        target: () => document.getElementById('wpfLangAll'),
+        delay: 1650,
+        action: () => {
+          wpfSetToast('');
+          document.getElementById('wpfLangJp')?.classList.remove('is-active');
+          document.getElementById('wpfLangAll')?.classList.add('is-active');
+          ['wpfProdBoosterEn', 'wpfProdBoosterFr', 'wpfProdBoosterJp', 'wpfProdDisplayEn', 'wpfProdDisplayFr', 'wpfProdDisplayJp'].forEach((id) => {
+            document.getElementById(id).style.display = 'flex';
+          });
+        }
+      },
+      {
+        target: () => document.getElementById('wpfProdDisplayFr'),
+        delay: 950,
+        action: () => {
+          document.getElementById('wpfProdBoosterJp').classList.remove('is-selected');
+          document.getElementById('wpfProdDisplayFr').classList.add('is-selected');
+          document.getElementById('wpfQtyVal').textContent = '1';
+          document.getElementById('wpfPlanTitle').textContent = '1 × DISPLAY PACK (FR)';
+          document.getElementById('wpfPlanLang').textContent = 'LANGUE : FR';
+          document.getElementById('wpfPrintSummary').textContent = 'A4 : 20× Face Cards · 10× pages Booster A4 | A3 : 1× Display A3 (1/page)';
+          document.getElementById('wpfBtnA3').disabled = false;
+        }
+      },
+      {
+        target: () => document.getElementById('wpfBtnA3'),
+        delay: 1050,
+        action: () => {
+          wpfShowPdfModal(
+            'PLAN_FABRICATION_FR_A3_DISPLAY.PDF — DISPLAY DÉPLIÉ A3 PAYSAGE',
+            '1× Display Blister [FR] déplié (bac A3 séparé)',
+            [{ pageLabel: 'PAGE 1 / 1 : DISPLAY BLISTER DÉPLIÉ', format: 'A3 PAYSAGE', pdf: './assets/demo-display-fr-a3.pdf#toolbar=0&navpanes=0&scrollbar=0&view=Fit' }]
+          );
+          wpfAddLog('OK', 'PDF A3 Display généré : Plan_Fabrication_FR_A3_Display.pdf');
+        }
+      },
+      {
+        target: () => document.getElementById('wpfPdfCloseBtn'),
+        delay: 1950,
+        action: () => wpfClosePdfModal()
+      },
+      {
+        target: () => document.getElementById('wpfTab1'),
+        delay: 1000,
+        action: () => wpfSwitchTab(1)
+      },
+      {
+        target: () => document.getElementById('wpfAutoBalanceBtn'),
+        delay: 1050,
+        action: () => {
+          document.getElementById('wpfSyncLocalFace').textContent = '10';
+          document.getElementById('wpfSyncCellsFace').innerHTML = '<span class="wpf-lang-chip"><b>FR</b><span class="wpf-lang-box">9</span></span><span class="wpf-lang-chip"><b>EN</b><span class="wpf-lang-box">0</span></span><span class="wpf-lang-chip"><b>JP</b><span class="wpf-lang-box">1</span></span>';
+          document.getElementById('wpfSyncRowFace').style.borderColor = 'var(--uma-border)';
+          const b2 = document.getElementById('wpfSyncBadgeFace');
+          b2.className = 'wpf-badge-ok';
+          b2.textContent = 'SYNCHRONISÉ';
+          const kpiSync = document.getElementById('wpfKpiSyncBadge');
+          kpiSync.className = 'wpf-badge-ok';
+          kpiSync.textContent = 'SYNCHRONISÉ';
+          document.getElementById('wpfKpiSyncSub').textContent = 'STOCK_LANGUES.JSON CONFORME';
+          document.getElementById('wpfSyncHint').textContent = 'TOUTES LES LIGNES SONT ÉQUILIBRÉES — PRÊT À ENREGISTRER.';
+          wpfAddLog('OK', 'Répartition multi-langues sauvegardée dans stock_langues.json.');
+        }
+      },
+      {
+        target: () => document.getElementById('wpfTab2'),
+        delay: 1100,
+        action: () => wpfSwitchTab(2)
+      },
+      {
+        target: () => document.getElementById('wpfTab3'),
+        delay: 1100,
+        action: () => wpfSwitchTab(3)
+      },
+      {
+        target: () => document.getElementById('wpfTab0'),
+        delay: 1350,
+        action: () => wpfResetDemoState()
+      }
+    ];
+
+    let stepIdx = 0;
+    function runNext() {
+      if (myRun !== demoRunId || idx !== 12) return;
+      const s = steps[stepIdx];
+      demoLoopTimer = setTimeout(() => {
+        if (myRun !== demoRunId || idx !== 12) return;
+        moveCursorAndClick(s.target(), () => {
+          if (myRun !== demoRunId || idx !== 12) return;
+          s.action();
+          stepIdx = (stepIdx + 1) % steps.length;
+          runNext();
+        });
+      }, s.delay);
+    }
+
+    runNext();
+  }
+
+  function applySubStepInstant(slideIndex, step) {
+    if (slideIndex === 0) setHeroTab(step);
+    else if (slideIndex === 3) setSheetTab(step);
+    else if (slideIndex === 9) setBpmnTab(step);
+    else if (slideIndex === 10) setOdooTab(step);
+  }
+
+  function getSubButtonForStep(slideIndex, step) {
+    return slides[slideIndex].querySelector(`[data-sub-btn="${step}"]`);
+  }
+
+  /* ---- Human-like Virtual Cursor Engine ---- */
+  let curPos = { x: null, y: null };
+  let cursorRaf = null;
+  let cursorTimers = [];
+  let pendingFinalize = null;
+
+  function clearCursorAnimation(runPending) {
+    if (cursorRaf) { cancelAnimationFrame(cursorRaf); cursorRaf = null; }
+    cursorTimers.forEach((t) => clearTimeout(t));
+    cursorTimers = [];
+    document.querySelectorAll('.is-hovered, .is-pressed').forEach((el) => {
+      el.classList.remove('is-hovered', 'is-pressed');
+    });
+    if (runPending && pendingFinalize) {
+      const fn = pendingFinalize;
+      pendingFinalize = null;
+      fn();
+    } else {
+      pendingFinalize = null;
+    }
+  }
+
+  function hideCursorSoon() {
+    // Cursor stays always visible across the entire presentation
+    cursorEl.classList.add('is-visible');
+  }
+
+  function ensureCursorVisible() {
+    const stageRect = deck.getBoundingClientRect();
+    if (curPos.x === null || curPos.y === null) {
+      curPos = { x: stageRect.width * 0.82, y: stageRect.height * 0.78 };
+    }
+    cursorEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0) scale(1)`;
+    cursorEl.classList.add('is-visible');
+  }
+
+  function dragSlideTransition(fromIdx, toIdx, direction, startSubStep) {
+    clearCursorAnimation(true);
+    stopSlide13Loop();
+
+    const fromSlide = slides[fromIdx];
+    const toSlide = slides[toIdx];
+    if (!fromSlide || !toSlide || fromIdx === toIdx) {
+      showSlide(toIdx, startSubStep);
+      return;
+    }
+
+    const fxLayer = document.getElementById('umaFxLayer');
+    const popLayer = document.getElementById('umaPopLayer');
+    const stageRect = deck.getBoundingClientRect();
+    const w = stageRect.width;
+    const h = stageRect.height;
+
+    const maxSub = parseInt(toSlide.dataset.substeps || '1', 10) - 1;
+    const targetSub = Math.max(0, Math.min(startSubStep, maxSub));
+    applySubStepInstant(toIdx, targetSub);
+
+    const mode = ((direction > 0 ? fromIdx : toIdx) % 13 + 13) % 13;
+
+    const finalize = () => {
+      fromSlide.classList.remove('is-underneath', 'is-dragging-in');
+      toSlide.classList.remove('is-underneath', 'is-dragging-in');
+      deck.style.transform = '';
+      deck.style.filter = '';
+      [fromSlide, toSlide].forEach((s) => {
+        s.style.transform = '';
+        s.style.opacity = '';
+        s.style.transformOrigin = '';
+        s.style.filter = '';
+      });
+      if (fxLayer) fxLayer.innerHTML = '';
+      if (popLayer) popLayer.innerHTML = '';
+      showSlide(toIdx, targetSub);
+    };
+    pendingFinalize = finalize;
+
+    const start = (curPos.x !== null) ? { x: curPos.x, y: curPos.y } : { x: w * 0.75, y: h * 0.75 };
+
+    function animateCursorTo(tx, ty, dur, onArrive) {
+      const s0 = { x: curPos.x ?? start.x, y: curPos.y ?? start.y };
+      const st = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - st) / dur);
+        const e = minJerk(p);
+        const px = s0.x + (tx - s0.x) * e;
+        const py = s0.y + (ty - s0.y) * e;
+        curPos = { x: px, y: py };
+        cursorEl.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1)`;
+        if (p < 1) cursorRaf = requestAnimationFrame(step);
+        else onArrive();
+      }
+      cursorRaf = requestAnimationFrame(step);
+    }
+
+    let lastPop = null;
+    let fxRaf = null;
+
+    function spawnCanvasFx(fxType, x, y) {
+      if (!popLayer) return;
+      if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'uma-fx-canvas';
+      canvas.width = Math.max(640, Math.round(w));
+      canvas.height = Math.max(360, Math.round(h));
+      popLayer.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const sx = canvas.width / w;
+      const sy = canvas.height / h;
+      const cx = x * sx;
+      const cy = y * sy;
+      let frame = 0;
+
+      function drawGoofyMemes() {}
+
+      function drawFullScreenRainbowBg() {}
+
+      if (fxType === 'slingshot') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg();
+          const a = Math.max(0, 1 - frame / 38);
+          const snap = Math.sin(frame * 0.55) * Math.max(0, 1 - frame / 26) * 140 * sx;
+          ctx.strokeStyle = `rgba(255, 92, 168, ${a})`;
+          ctx.lineWidth = 8 * sx;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cx + snap, cy); ctx.lineTo(0, canvas.height); ctx.stroke();
+          if (frame < 38) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'confetti') {
+        const clones = Array.from({ length: 10 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 18 * sx, vy: (Math.random() - 0.5) * 16 * sy, rot: Math.random() * 6, sc: 0.9 + Math.random() * 0.5 }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg();
+          const a = Math.max(0, 1 - frame / 46);
+          for (let i = 0; i < clones.length; i++) {
+            const c = clones[i];
+            c.x = (c.x + c.vx + canvas.width) % canvas.width;
+            c.y = (c.y + c.vy + canvas.height) % canvas.height;
+            c.rot += 0.28;
+            ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.scale(c.sc, c.sc); ctx.globalAlpha = a;
+            ctx.fillStyle = i % 2 === 0 ? '#ff5ca8' : '#ffffff';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 26 * sy); ctx.lineTo(10 * sx, 19 * sy); ctx.lineTo(18 * sx, 28 * sy); ctx.lineTo(22 * sx, 24 * sy); ctx.lineTo(14 * sx, 15 * sy); ctx.lineTo(24 * sx, 15 * sy); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+          if (frame < 46) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'dust') {
+        const popups = Array.from({ length: 6 }, (_, i) => ({ x: (0.18 + i * 0.1) * canvas.width, y: (0.2 + i * 0.08) * canvas.height, showAt: i * 3 }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg();
+          const a = Math.max(0, 1 - (frame - 30) / 18);
+          for (const p of popups) {
+            if (frame < p.showAt) continue;
+            ctx.save(); ctx.globalAlpha = Math.min(1, a);
+            ctx.fillStyle = '#141310'; ctx.strokeStyle = '#ff5ca8'; ctx.lineWidth = 3 * sx;
+            ctx.fillRect(p.x, p.y, 195 * sx, 90 * sy); ctx.strokeRect(p.x, p.y, 195 * sx, 90 * sy);
+            ctx.fillStyle = '#ff5ca8'; ctx.fillRect(p.x, p.y, 195 * sx, 22 * sy);
+            ctx.fillStyle = '#0f0e0c'; ctx.font = `bold ${12 * sx}px monospace`; ctx.fillText('UMACARDS.EXE', p.x + 8 * sx, p.y + 15 * sy);
+            ctx.fillStyle = '#ffffff'; ctx.fillText('HYPER OVERLOAD!!', p.x + 12 * sx, p.y + 58 * sy);
+            ctx.restore();
+          }
+          if (frame < 48) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'pinball') {
+        const dvds = Array.from({ length: 2 }, (_, i) => ({ x: canvas.width * (0.3 + i * 0.4), y: canvas.height * (0.35 + i * 0.25), vx: (i === 0 ? 1 : -1) * 12 * sx, vy: (i === 0 ? 1 : -1) * 10 * sy }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg();
+          const a = Math.max(0, 1 - frame / 46);
+          dvds.forEach((d, i) => {
+            d.x += d.vx; d.y += d.vy;
+            if (d.x < 60 * sx || d.x > canvas.width - 60 * sx) d.vx *= -1;
+            if (d.y < 30 * sy || d.y > canvas.height - 30 * sy) d.vy *= -1;
+            ctx.save(); ctx.globalAlpha = a;
+            ctx.fillStyle = i % 2 === 0 ? '#ff5ca8' : '#ffffff';
+            ctx.fillRect(d.x - 58 * sx, d.y - 24 * sy, 116 * sx, 48 * sy);
+            ctx.fillStyle = '#0f0e0c'; ctx.font = `bold ${20 * sx}px sans-serif`; ctx.textAlign = 'center';
+            ctx.fillText('UMACARDS!', d.x, d.y + 7 * sy);
+            ctx.restore();
+          });
+          if (frame < 46) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'spiral') {
+        const pts = Array.from({ length: 48 }, (_, i) => ({ ang: (Math.PI * 2 * i) / 48, dist: (240 + (i % 4) * 55) * sx, col: i % 2 === 0 ? '#ff5ca8' : '#b84dff' }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const t = Math.min(1, frame / 42);
+          for (const p of pts) {
+            const d = p.dist * (1 - t);
+            const ang = p.ang + frame * 0.24;
+            ctx.fillStyle = p.col;
+            ctx.globalAlpha = 1 - t * 0.6;
+            ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, 5.5 * sx, 0, Math.PI * 2); ctx.fill();
+          }
+          if (frame < 42) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'sakura') {
+        const petals = Array.from({ length: 40 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (3 + Math.random() * 8) * sx, vy: (2 + Math.random() * 6) * sy, rot: Math.random() * 6, hue: Math.random() * 360 }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 45);
+          for (const p of petals) {
+            p.x += p.vx; p.y += p.vy; p.rot += 0.16;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = a;
+            ctx.fillStyle = p.hue > 180 ? '#ff5ca8' : '#ffffff';
+            ctx.beginPath(); ctx.ellipse(0, 0, 10 * sx, 5 * sy, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+          if (frame < 45) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'spring') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 42);
+          const amp = Math.sin(frame * 0.55) * (1 - frame / 42) * 85 * sy;
+          ctx.strokeStyle = `rgba(255, 92, 168, ${a})`;
+          ctx.lineWidth = 7 * sx;
+          ctx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const px = (canvas.width / 14) * i;
+            const py = cy + (i % 2 === 0 ? -1 : 1) * (40 * sy + amp);
+            if (i === 0) ctx.moveTo(px, cy);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          if (frame < 42) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'contrail') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 44);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${a})`;
+          ctx.lineWidth = 8 * sx;
+          ctx.setLineDash([16 * sx, 10 * sx]);
+          ctx.beginPath();
+          ctx.arc(canvas.width * 0.5, canvas.height * 0.5, 130 * sx, 0, Math.min(Math.PI * 2, frame * 0.25));
+          ctx.stroke();
+          if (frame < 44) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'ko') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const t = frame / 40;
+          ctx.strokeStyle = `rgba(255, 92, 168, ${Math.max(0, 1 - t)})`;
+          ctx.lineWidth = 9 * sx;
+          ctx.beginPath(); ctx.arc(cx, cy, t * 290 * sx, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 1 - t)})`;
+          ctx.beginPath(); ctx.arc(cx, cy, t * 185 * sx, 0, Math.PI * 2); ctx.stroke();
+          if (frame < 40) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'pinball') {
+        const bumpers = [{ x: 0.25, y: 0.3 }, { x: 0.75, y: 0.35 }, { x: 0.35, y: 0.7 }, { x: 0.7, y: 0.72 }];
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 44);
+          bumpers.forEach((b, i) => {
+            const pulse = 1 + Math.abs(Math.sin(frame * 0.35 + i)) * 0.35;
+            ctx.save(); ctx.globalAlpha = a;
+            ctx.fillStyle = (frame + i) % 2 === 0 ? '#ff5ca8' : '#ffd84d';
+            ctx.beginPath(); ctx.arc(b.x * canvas.width, b.y * canvas.height, 28 * pulse * sx, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4 * sx; ctx.stroke(); ctx.restore();
+          });
+          if (frame < 44) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'rocket') {
+        const flames = Array.from({ length: 34 }, () => ({ x: cx + (Math.random() - 0.5) * 70 * sx, y: canvas.height * 0.75, vx: (Math.random() - 0.5) * 5 * sx, vy: (6 + Math.random() * 12) * sy, r: (14 + Math.random() * 24) * sx }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 45);
+          for (const f of flames) {
+            f.x += f.vx; f.y += f.vy;
+            ctx.fillStyle = frame % 2 === 0 ? `rgba(255, 160, 30, ${a})` : `rgba(255, 92, 168, ${a})`;
+            ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+          }
+          if (frame < 45) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'fireball') {
+        const puffs = Array.from({ length: 24 }, (_, i) => {
+          const ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.4;
+          const spd = (i < 10 ? 1.5 : 4.5 + Math.random() * 11) * sx;
+          return { x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2 * sy, r: (26 + Math.random() * 52) * sx, life: 0, maxLife: 28 + Math.random() * 24, isSmoke: i >= 16 };
+        });
+        const sparks = Array.from({ length: 65 }, () => {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (7 + Math.random() * 18) * sx;
+          return { x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2 * sy, life: 0, maxLife: 20 + Math.random() * 20 };
+        });
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (frame < 20) {
+            const rp = frame / 20;
+            ctx.strokeStyle = `rgba(255, 220, 120, ${1 - rp})`;
+            ctx.lineWidth = Math.max(2, (1 - rp) * 14 * sx);
+            ctx.beginPath(); ctx.arc(cx, cy, rp * 340 * sx, 0, Math.PI * 2); ctx.stroke();
+          }
+          for (const p of puffs) {
+            if (++p.life > p.maxLife) continue;
+            const t = p.life / p.maxLife;
+            p.x += p.vx * (1 - t * 0.65); p.y += p.vy * (1 - t * 0.65) - (p.isSmoke ? 1.1 * sy : 0.3 * sy);
+            p.vx *= 0.94; p.vy *= 0.94;
+            const rad = p.r * (0.55 + t * 1.15);
+            const g = ctx.createRadialGradient(p.x, p.y, rad * 0.08, p.x, p.y, rad);
+            if (t < 0.25) { g.addColorStop(0, `rgba(255,255,235,${1 - t})`); g.addColorStop(0.45, `rgba(255,195,40,${0.95 - t})`); g.addColorStop(1, 'rgba(255,80,0,0)'); }
+            else if (t < 0.58) { const a = 1 - (t - 0.25) / 0.33; g.addColorStop(0, `rgba(255,170,30,${a * 0.95})`); g.addColorStop(0.55, `rgba(235,65,10,${a * 0.8})`); g.addColorStop(1, 'rgba(80,20,10,0)'); }
+            else { const a = (1 - (t - 0.58) / 0.42) * 0.65; g.addColorStop(0, `rgba(75,70,68,${a})`); g.addColorStop(1, 'rgba(15,14,12,0)'); }
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+          }
+          for (const s of sparks) {
+            if (++s.life > s.maxLife) continue;
+            const t = s.life / s.maxLife;
+            s.x += s.vx; s.y += s.vy; s.vy += 0.42 * sy;
+            ctx.strokeStyle = `rgba(255,${Math.round(230 - t * 140)},40,${1 - t})`;
+            ctx.lineWidth = Math.max(1.5, 3 * (1 - t) * sx);
+            ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 1.4, s.y - s.vy * 1.4); ctx.stroke();
+          }
+          if (frame < 55) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'stars') {
+        const stars = Array.from({ length: 24 }, (_, i) => ({ ang: (Math.PI * 2 * i) / 24, spd: (5 + Math.random() * 12) * sx, size: (10 + Math.random() * 16) * sx }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 45);
+          for (let idx = 0; idx < stars.length; idx++) {
+            const s = stars[idx];
+            const dist = frame * s.spd * 0.72;
+            const px = cx + Math.cos(s.ang + frame * 0.1) * dist;
+            const py = cy + Math.sin(s.ang + frame * 0.1) * dist;
+            ctx.save(); ctx.translate(px, py); ctx.rotate(frame * 0.2);
+            ctx.fillStyle = idx % 2 === 0 ? '#ff5ca8' : '#ffffff'; ctx.globalAlpha = a;
+            ctx.beginPath();
+            for (let k = 0; k < 5; k++) {
+              const r1 = s.size, r2 = s.size * 0.45;
+              ctx.lineTo(Math.cos((k * 2 * Math.PI) / 5) * r1, Math.sin((k * 2 * Math.PI) / 5) * r1);
+              ctx.lineTo(Math.cos(((k * 2 + 1) * Math.PI) / 5) * r2, Math.sin(((k * 2 + 1) * Math.PI) / 5) * r2);
+            }
+            ctx.closePath(); ctx.fill(); ctx.restore();
+          }
+          if (frame < 45) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'steam') {
+        const jets = Array.from({ length: 32 }, (_, i) => ({ x: cx, y: canvas.height * 0.85, vx: (i % 2 === 0 ? -1 : 1) * (8 + Math.random() * 16) * sx, vy: (-1 - Math.random() * 6) * sy, r: (14 + Math.random() * 26) * sx, hue: i * 25 }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 0.85 * (1 - frame / 40));
+          for (const j of jets) {
+            j.x += j.vx; j.y += j.vy; j.vx *= 0.94;
+            ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.75})`;
+            ctx.beginPath(); ctx.arc(j.x, j.y, j.r + frame * 0.7 * sx, 0, Math.PI * 2); ctx.fill();
+          }
+          if (frame < 40) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'confetti') {
+        const bits = Array.from({ length: 55 }, (_, i) => ({ x: cx, y: cy, vx: (Math.random() - 0.5) * 22 * sx, vy: (-10 - Math.random() * 12) * sy, w: (8 + Math.random() * 8) * sx, h: (5 + Math.random() * 6) * sy, rot: Math.random() * 6, col: ['#ff5ca8', '#2ecc71', '#ffd84d', '#00e5ff', '#ffffff'][i % 5] }));
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const b of bits) {
+            b.x += b.vx; b.y += b.vy; b.vy += 0.55 * sy; b.rot += 0.18;
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+            ctx.fillStyle = b.col; ctx.globalAlpha = Math.max(0, 1 - frame / 50);
+            ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.restore();
+          }
+          if (frame < 50) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'ufo') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 48);
+          ctx.save(); ctx.globalAlpha = a;
+          // Saucer
+          ctx.fillStyle = '#a0aab5';
+          ctx.beginPath(); ctx.ellipse(cx, cy - 30 * sy, 75 * sx, 20 * sy, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#00e5ff';
+          ctx.beginPath(); ctx.arc(cx, cy - 38 * sy, 32 * sx, Math.PI, 0); ctx.fill();
+          for (let i = -2; i <= 2; i++) {
+            ctx.fillStyle = (frame + i) % 2 === 0 ? '#ff5ca8' : '#ffd84d';
+            ctx.beginPath(); ctx.arc(cx + i * 24 * sx, cy - 28 * sy, 4.5 * sx, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          if (frame < 48) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'electric') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 42);
+          ctx.strokeStyle = `rgba(0, 229, 255, ${a})`;
+          ctx.lineWidth = 3 * sx;
+          for (let b = 0; b < 6; b++) {
+            ctx.beginPath();
+            let px = cx, py = cy;
+            ctx.moveTo(px, py);
+            const ang = (Math.PI * 2 * b) / 6 + frame * 0.2;
+            for (let s = 1; s <= 5; s++) {
+              px += Math.cos(ang) * 45 * sx + (Math.random() - 0.5) * 35 * sx;
+              py += Math.sin(ang) * 45 * sy + (Math.random() - 0.5) * 35 * sy;
+              ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+          if (frame < 42) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (fxType === 'speedlines') {
+        const draw = () => {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawFullScreenRainbowBg(); drawGoofyMemes();
+          const a = Math.max(0, 1 - frame / 36);
+          ctx.strokeStyle = `rgba(255, 92, 168, ${a})`;
+          ctx.lineWidth = 4 * sx;
+          for (let i = 0; i < 16; i++) {
+            const ry = (canvas.height / 16) * i + Math.sin(frame + i) * 6;
+            const rx = ((frame * 38 + i * 90) % (canvas.width + 200)) - 100;
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 140 * sx, ry); ctx.stroke();
+          }
+          if (frame < 36) fxRaf = requestAnimationFrame(draw);
+        };
+        fxRaf = requestAnimationFrame(draw);
+      }
+    }
+
+    function spawnPop(text, x, y, rot = -10, fxType = 'stars') {
+      if (!popLayer) return;
+      popLayer.innerHTML = '';
+      spawnCanvasFx(fxType, x, y);
+
+      const agnes = document.createElement('img');
+      agnes.className = 'uma-meme-dancer';
+      agnes.src = './assets/memes/agnes-dance.gif';
+      agnes.style.left = `${w * 0.84}px`;
+      agnes.style.top = `${h * 0.72}px`;
+      popLayer.appendChild(agnes);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'uma-comic-wrap';
+      wrap.style.left = `${x}px`;
+      wrap.style.top = `${y}px`;
+      const txt = document.createElement('div');
+      txt.className = 'uma-comic-pop';
+      txt.textContent = text;
+      txt.style.transform = `rotate(${rot}deg)`;
+      wrap.appendChild(txt);
+      popLayer.appendChild(wrap);
+      lastPop = txt;
+      return txt;
+    }
+
+    function shakeDeck(amp) {
+      const a = amp * 0.25;
+      deck.style.transform = `translate3d(${(Math.random() - 0.5) * a}px, ${(Math.random() - 0.5) * a}px, 0)`;
+    }
+
+    function done() {
+      fromSlide.style.opacity = '0';
+      const holdMs = lastPop ? 340 : 0;
+      const t = setTimeout(() => {
+        const fn = pendingFinalize;
+        pendingFinalize = null;
+        fn?.();
+      }, holdMs);
+      cursorTimers.push(t);
+    }
+
+    if (mode === 0) {
+      // 1. MEGA SLINGSHOT YEET (1080deg spin + screen shake + YEET!)
+      animateCursorTo(w * 0.5, h * 0.5, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const t1 = performance.now();
+        function pull(now) {
+          const p = Math.min(1, (now - t1) / 240);
+          const e = minJerk(p);
+          const cx = w * 0.5 - w * 0.32 * e;
+          const cy = h * 0.5 + Math.sin(p * 30) * 6;
+          curPos = { x: cx, y: cy };
+          cursorEl.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(0.75)`;
+          fromSlide.style.transform = `translate3d(${-w * 0.22 * e}px, 0, 0) skewX(${22 * e}deg) scale(${1 - 0.12 * e})`;
+          if (p < 1) cursorRaf = requestAnimationFrame(pull);
+          else {
+            spawnPop('YEET!', w * 0.48, h * 0.45, -14, 'slingshot');
+            const t2 = performance.now();
+            function yeet(now2) {
+              const p2 = Math.min(1, (now2 - t2) / 300);
+              const e2 = p2 * p2;
+              shakeDeck((1 - p2) * 14);
+              fromSlide.style.transform = `translate3d(${-w * 0.22 + w * 1.6 * e2}px, ${-h * 0.3 * e2}px, 0) rotate(${1080 * e2}deg) scale(${0.88 - 0.6 * e2})`;
+              fromSlide.style.opacity = String(1 - p2);
+              if (p2 < 1) cursorRaf = requestAnimationFrame(yeet);
+              else done();
+            }
+            cursorRaf = requestAnimationFrame(yeet);
+          }
+        }
+        cursorRaf = requestAnimationFrame(pull);
+      });
+    } else if (mode === 1) {
+      // 2. STICKER PEEL & CRUMPLE BALL (Peel, squish into tiny ball, flick out)
+      animateCursorTo(w * 0.9, h * 0.86, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const t1 = performance.now();
+        let popped1 = false;
+        function crumple(now) {
+          const p = Math.min(1, (now - t1) / 460);
+          const e = minJerk(p);
+          const cx = w * 0.9 - w * 0.4 * Math.sin(p * Math.PI);
+          const cy = h * 0.86 - h * 0.55 * e;
+          curPos = { x: cx, y: cy };
+          cursorEl.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(0.8) rotate(${p * 360}deg)`;
+          if (p < 0.55) {
+            const k = p / 0.55;
+            fromSlide.style.transform = `scale(${1 - 0.82 * k}) rotate(${-360 * k}deg) skew(${25 * k}deg, ${-15 * k}deg)`;
+          } else {
+            if (!popped1) { popped1 = true; spawnPop('SWARM!', w * 0.52, h * 0.48, 12, 'confetti'); }
+            const k = (p - 0.55) / 0.45;
+            fromSlide.style.transform = `translate3d(${w * 1.1 * k * k}px, ${-h * 0.8 * k * k}px, 0) scale(0.18) rotate(${-720 * k}deg)`;
+            fromSlide.style.opacity = String(1 - k);
+          }
+          if (p < 1) cursorRaf = requestAnimationFrame(crumple);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(crumple);
+      });
+    } else if (mode === 2) {
+      // 3. MANIC ZIGZAG BROOM SWEEP (Mouse goes turbo zigzag shoving slide off)
+      animateCursorTo(w * 0.92, h * 0.5, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        spawnPop('HYPER GLITCH!', w * 0.72, h * 0.25, -8, 'dust');
+        const t1 = performance.now();
+        function sweep(now) {
+          const p = Math.min(1, (now - t1) / 420);
+          const e = minJerk(p);
+          const cx = w * 0.92 - w * 0.92 * e;
+          const cy = h * 0.5 + Math.sin(p * Math.PI * 8) * (h * 0.28);
+          curPos = { x: cx, y: cy };
+          cursorEl.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${1 + 0.3 * Math.abs(Math.sin(p * 20))})`;
+          shakeDeck(8);
+          fromSlide.style.transform = `translate3d(${-w * 1.15 * e}px, ${Math.sin(p * 18) * 18}px, 0) skewY(${Math.sin(p * 18) * 12}deg)`;
+          if (p < 1) cursorRaf = requestAnimationFrame(sweep);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(sweep);
+      });
+    } else if (mode === 3) {
+      // 4. TRIPLE BONK! (Mouse bonks corner 3 times with screen shake, then hinge snaps!)
+      animateCursorTo(w * 0.86, h * 0.14, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        fromSlide.style.transformOrigin = 'bottom left';
+        const pop = spawnPop('BONK!', w * 0.76, h * 0.24, 10, 'stars');
+        const t1 = performance.now();
+        function bonk(now) {
+          const p = Math.min(1, (now - t1) / 500);
+          if (p < 0.45) {
+            const hit = Math.abs(Math.sin((p / 0.45) * Math.PI * 3));
+            const cy = h * 0.14 + hit * 34;
+            curPos = { x: w * 0.86, y: cy };
+            cursorEl.style.transform = `translate3d(${w * 0.86}px, ${cy}px, 0) scale(${0.7 + 0.4 * hit})`;
+            fromSlide.style.transform = `rotate(${hit * 8}deg)`;
+            shakeDeck(hit * 14);
+          } else {
+            if (pop) pop.textContent = 'CRASH!';
+            const k = (p - 0.45) / 0.55;
+            const e = k * k;
+            fromSlide.style.transform = `rotate(${8 + 85 * e}deg) translate3d(0, ${h * 1.1 * e}px, 0)`;
+            fromSlide.style.opacity = String(1 - e * 0.7);
+          }
+          if (p < 1) cursorRaf = requestAnimationFrame(bonk);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(bonk);
+      });
+    } else if (mode === 4) {
+      // 5. TRIPLE KATANA COMBO (3 ultra-fast criss-cross slashes + SLASH!)
+      animateCursorTo(w * 0.1, h * 0.85, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const cuts = [
+          { x1: 0.1, y1: 0.85, x2: 0.9, y2: 0.15 },
+          { x1: 0.9, y1: 0.85, x2: 0.1, y2: 0.15 },
+          { x1: 0.05, y1: 0.5, x2: 0.95, y2: 0.5 }
+        ];
+        cuts.forEach((c) => {
+          const s = document.createElement('div');
+          s.className = 'uma-slash-line';
+          const dx = (c.x2 - c.x1) * w;
+          const dy = (c.y2 - c.y1) * h;
+          s.style.left = `${c.x1 * w}px`;
+          s.style.top = `${c.y1 * h}px`;
+          s.style.width = `${Math.hypot(dx, dy)}px`;
+          s.style.transform = `rotate(${Math.atan2(dy, dx) * 180 / Math.PI}deg) scaleX(0)`;
+          s.dataset.deg = String(Math.atan2(dy, dx) * 180 / Math.PI);
+          fxLayer?.appendChild(s);
+        });
+        spawnPop('SLASH x3!', w * 0.5, h * 0.3, -6, 'sakura');
+        const lines = fxLayer ? Array.from(fxLayer.querySelectorAll('.uma-slash-line')) : [];
+        const t1 = performance.now();
+        function combo(now) {
+          const p = Math.min(1, (now - t1) / 450);
+          const idxCut = Math.min(2, Math.floor(p * 3));
+          const subP = (p * 3) - idxCut;
+          const c = cuts[idxCut];
+          const cx = (c.x1 + (c.x2 - c.x1) * Math.min(1, subP)) * w;
+          const cy = (c.y1 + (c.y2 - c.y1) * Math.min(1, subP)) * h;
+          curPos = { x: cx, y: cy };
+          cursorEl.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(1.25)`;
+          shakeDeck(10);
+          lines.forEach((ln, i) => {
+            const prog = i < idxCut ? 1 : (i === idxCut ? Math.min(1, subP) : 0);
+            ln.style.opacity = prog > 0 ? '1' : '0';
+            ln.style.transform = `rotate(${ln.dataset.deg}deg) scaleX(${prog})`;
+          });
+          if (p > 0.6) {
+            const k = (p - 0.6) / 0.4;
+            fromSlide.style.transform = `translate3d(${w * 0.6 * k}px, ${h * 0.8 * k}px, 0) rotate(${32 * k}deg) scale(${1 - 0.4 * k})`;
+            fromSlide.style.opacity = String(1 - k);
+          }
+          if (p < 1) cursorRaf = requestAnimationFrame(combo);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(combo);
+      });
+    } else if (mode === 5) {
+      // 6. GIGA BLACK HOLE SPAGHETTIFICATION (1440deg spin + stretch!)
+      animateCursorTo(w * 0.5, h * 0.5, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const vortex = document.createElement('div');
+        vortex.className = 'uma-vortex';
+        vortex.style.left = `${w * 0.5}px`;
+        vortex.style.top = `${h * 0.5}px`;
+        fxLayer?.appendChild(vortex);
+        spawnPop('SLURP!', w * 0.5, h * 0.22, 8, 'spiral');
+        const t1 = performance.now();
+        function suck(now) {
+          const p = Math.min(1, (now - t1) / 480);
+          const e = minJerk(p);
+          const angle = p * 1440;
+          cursorEl.style.transform = `translate3d(${w * 0.5}px, ${h * 0.5}px, 0) rotate(${angle}deg) scale(${1.3 - 0.5 * e})`;
+          vortex.style.opacity = String(Math.sin(p * Math.PI));
+          vortex.style.transform = `translate(-50%, -50%) scale(${0.5 + Math.sin(p * Math.PI) * 2.1}) rotate(${-angle}deg)`;
+          fromSlide.style.transform = `rotate(${angle}deg) scaleX(${Math.max(0.01, 1 - e)}) scaleY(${Math.max(0.01, (1 - e) * (1 + Math.sin(p * Math.PI) * 1.8))})`;
+          fromSlide.style.opacity = String(1 - e);
+          if (p < 1) cursorRaf = requestAnimationFrame(suck);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(suck);
+      });
+    } else if (mode === 6) {
+      // 7. HYDRAULIC PRESS PANCAKE (3 slams + SQUISH! into 1px line)
+      animateCursorTo(w * 0.5, h * 0.08, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        fromSlide.style.transformOrigin = 'bottom center';
+        spawnPop('SQUISH!', w * 0.5, h * 0.22, -10, 'steam');
+        const t1 = performance.now();
+        function press(now) {
+          const p = Math.min(1, (now - t1) / 440);
+          const e = minJerk(p);
+          const bounce = Math.abs(Math.sin(p * Math.PI * 3)) * 0.14 * (1 - p);
+          const sy = Math.max(0.01, 1 - e + bounce);
+          const cy = h * (1 - sy * 0.9);
+          curPos = { x: w * 0.5, y: cy };
+          cursorEl.style.transform = `translate3d(${w * 0.5}px, ${cy}px, 0) scale(1.15)`;
+          shakeDeck((1 - p) * 10);
+          fromSlide.style.transform = `scaleY(${sy}) scaleX(${1 + 0.35 * e})`;
+          fromSlide.style.opacity = String(1 - e * 0.55);
+          if (p < 1) cursorRaf = requestAnimationFrame(press);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(press);
+      });
+    } else if (mode === 7) {
+      // 8. ACCORDION BOING (Crush horizontally, then BOING!)
+      animateCursorTo(w * 0.08, h * 0.5, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        fromSlide.style.transformOrigin = 'right center';
+        spawnPop('BOING!', w * 0.55, h * 0.35, 14, 'spring');
+        const t1 = performance.now();
+        function crush(now) {
+          const p = Math.min(1, (now - t1) / 430);
+          const e = minJerk(p);
+          const cx = w * 0.08 + w * 0.88 * e;
+          curPos = { x: cx, y: h * 0.5 };
+          cursorEl.style.transform = `translate3d(${cx}px, ${h * 0.5}px, 0) scale(0.85)`;
+          fromSlide.style.transform = `scaleX(${Math.max(0.01, 1 - e)}) scaleY(${1 + Math.sin(p * Math.PI) * 0.28})`;
+          if (p < 1) cursorRaf = requestAnimationFrame(crush);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(crush);
+      });
+    } else if (mode === 8) {
+      // 9. UFO TRACTOR BEAM ABDUCTION (Beam from top sucks wobbling slide into space!)
+      animateCursorTo(w * 0.5, h * 0.09, 160, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const beam = document.createElement('div');
+        beam.className = 'uma-beam';
+        beam.style.left = `${w * 0.5}px`;
+        fxLayer?.appendChild(beam);
+        spawnPop('ABDUCTED!', w * 0.5, h * 0.25, -6, 'ufo');
+        const t1 = performance.now();
+        function abduct(now) {
+          const p = Math.min(1, (now - t1) / 460);
+          const e = minJerk(p);
+          const cx = w * 0.5 + Math.sin(p * 24) * 18;
+          curPos = { x: cx, y: h * 0.09 };
+          cursorEl.style.transform = `translate3d(${cx}px, ${h * 0.09}px, 0) scale(1.2)`;
+          beam.style.left = `${cx}px`;
+          beam.style.opacity = String(1 - e * 0.4);
+          fromSlide.style.transform = `translate3d(${Math.sin(p * 28) * 18}px, ${-h * 0.9 * e}px, 0) scale(${Math.max(0.05, 1 - e * 0.9)}) rotate(${Math.sin(p * 20) * 14}deg)`;
+          fromSlide.style.opacity = String(1 - e);
+          if (p < 1) cursorRaf = requestAnimationFrame(abduct);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(abduct);
+      });
+    } else if (mode === 9) {
+      // 10. PAPER AIRPLANE LOOP-DE-LOOP (Fold into dart, do a 360 loop, zoom off!)
+      animateCursorTo(w * 0.45, h * 0.55, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        spawnPop('NYOOM!', w * 0.35, h * 0.35, -18, 'contrail');
+        const t1 = performance.now();
+        function fly(now) {
+          const p = Math.min(1, (now - t1) / 480);
+          const angle = p * 360;
+          const rad = (p * Math.PI * 2);
+          const cx = w * 0.5 + Math.cos(rad) * (w * 0.25) + p * (w * 0.35);
+          const cy = h * 0.5 + Math.sin(rad) * (h * 0.22) - p * (h * 0.35);
+          curPos = { x: Math.min(w - 20, Math.max(20, cx)), y: Math.min(h - 20, Math.max(20, cy)) };
+          cursorEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0) rotate(${angle}deg)`;
+          fromSlide.style.transform = `translate3d(${cx - w * 0.5}px, ${cy - h * 0.5}px, 0) scale(${Math.max(0.15, 1 - p * 0.8)}) skewX(-24deg) rotate(${angle - 20}deg)`;
+          fromSlide.style.opacity = String(1 - p * 0.85);
+          if (p < 1) cursorRaf = requestAnimationFrame(fly);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(fly);
+      });
+    } else if (mode === 10) {
+      // 11. SHORYUKEN UPPERCUT! (Cursor uppercuts from bottom -> blasts slide spinning into orbit)
+      animateCursorTo(w * 0.5, h * 0.9, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        spawnPop('K.O.!', w * 0.5, h * 0.45, -12, 'ko');
+        const t1 = performance.now();
+        function uppercut(now) {
+          const p = Math.min(1, (now - t1) / 400);
+          const e = minJerk(p);
+          const cy = h * 0.9 - h * 0.82 * e;
+          curPos = { x: w * 0.5, y: cy };
+          cursorEl.style.transform = `translate3d(${w * 0.5}px, ${cy}px, 0) scale(1.35) rotate(${360 * e}deg)`;
+          shakeDeck((1 - p) * 16);
+          fromSlide.style.transform = `translate3d(0, ${-h * 1.25 * e}px, 0) rotate(${-540 * e}deg) scale(${1 - 0.5 * e})`;
+          if (p < 1) cursorRaf = requestAnimationFrame(uppercut);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(uppercut);
+      });
+    } else if (mode === 11) {
+      // 12. MACH-5 FALCON PUNCH (Charge left with shake, dash to center, BOOM! into camera)
+      animateCursorTo(w * 0.14, h * 0.5, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const t1 = performance.now();
+        let popped11 = false;
+        function falcon(now) {
+          const p = Math.min(1, (now - t1) / 460);
+          if (p < 0.35) {
+            const jx = w * 0.14 + (Math.random() - 0.5) * 14;
+            const jy = h * 0.5 + (Math.random() - 0.5) * 14;
+            curPos = { x: jx, y: jy };
+            cursorEl.style.transform = `translate3d(${jx}px, ${jy}px, 0) scale(0.8)`;
+            shakeDeck(10);
+          } else {
+            if (!popped11) { popped11 = true; spawnPop('BOOM!', w * 0.5, h * 0.5, -8, 'fireball'); }
+            const k = (p - 0.35) / 0.65;
+            const e = minJerk(k);
+            const cx = w * 0.14 + w * 0.36 * Math.min(1, k * 2.2);
+            curPos = { x: cx, y: h * 0.5 };
+            cursorEl.style.transform = `translate3d(${cx}px, ${h * 0.5}px, 0) scale(${1.4 - 0.4 * e})`;
+            shakeDeck((1 - k) * 18);
+            fromSlide.style.transform = `scale(${1 + 2.2 * e}) rotate(${-22 * e}deg)`;
+            fromSlide.style.opacity = String(1 - e);
+            toSlide.style.transform = `scale(${0.72 + 0.28 * e})`;
+          }
+          if (p < 1) cursorRaf = requestAnimationFrame(falcon);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(falcon);
+      });
+    } else if (mode === 12) {
+      // 13. PINBALL TILT! (Mouse bounces slide off all 4 walls like a pinball!)
+      animateCursorTo(w * 0.5, h * 0.5, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        spawnPop('TILT!', w * 0.5, h * 0.3, 12, 'pinball');
+        const t1 = performance.now();
+        function pinball(now) {
+          const p = Math.min(1, (now - t1) / 480);
+          const x = Math.sin(p * Math.PI * 3.5) * (w * 0.42);
+          const y = Math.cos(p * Math.PI * 2.5) * (h * 0.32) + (p > 0.75 ? (p - 0.75) * 4 * h : 0);
+          curPos = { x: Math.min(w - 20, Math.max(20, w * 0.5 + x * 0.7)), y: Math.min(h - 20, Math.max(20, h * 0.5 + y * 0.6)) };
+          cursorEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0) scale(1.1)`;
+          shakeDeck(12);
+          fromSlide.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${0.55 - 0.25 * p}) rotate(${p * 720}deg)`;
+          fromSlide.style.opacity = String(p > 0.8 ? (1 - p) * 5 : 1);
+          if (p < 1) cursorRaf = requestAnimationFrame(pinball);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(pinball);
+      });
+    } else {
+      // 14. ROCKET BLAST OFF! (Mouse ignites bottom of slide & blasts it straight through the roof!)
+      animateCursorTo(w * 0.5, h * 0.88, 150, () => {
+        fromSlide.classList.add('is-dragging-in');
+        // toSlide stays hidden until comic text & explosion finish
+        const pop = spawnPop('3.. 2.. 1..', w * 0.5, h * 0.7, -6, 'rocket');
+        const t1 = performance.now();
+        function rocket(now) {
+          const p = Math.min(1, (now - t1) / 500);
+          if (p < 0.35) {
+            const j = (Math.random() - 0.5) * 18;
+            curPos = { x: w * 0.5 + j, y: h * 0.88 };
+            cursorEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0) scale(1.25)`;
+            fromSlide.style.transform = `translate3d(${j}px, ${Math.abs(j) * 0.4}px, 0) scale(${1 - 0.08 * (p / 0.35)})`;
+            shakeDeck(14);
+          } else {
+            if (pop) pop.textContent = 'BLAST OFF!';
+            const k = (p - 0.35) / 0.65;
+            const e = k * k;
+            const cy = h * 0.88 - h * 0.85 * e;
+            curPos = { x: w * 0.5, y: cy };
+            cursorEl.style.transform = `translate3d(${w * 0.5}px, ${cy}px, 0) scale(1.3)`;
+            shakeDeck((1 - k) * 16);
+            fromSlide.style.transform = `translate3d(0, ${-h * 1.35 * e}px, 0) scaleX(${0.92 - 0.35 * e}) scaleY(${1 + 0.35 * e})`;
+            fromSlide.style.opacity = String(1 - k * 0.6);
+          }
+          if (p < 1) cursorRaf = requestAnimationFrame(rocket);
+          else done();
+        }
+        cursorRaf = requestAnimationFrame(rocket);
+      });
+    }
+  }
+
+  function minJerk(t) {
+    const t3 = t * t * t;
+    return t3 * (10 + t * (-15 + 6 * t));
+  }
+
+  function cubicPt(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    const tt = t * t, uu = u * u;
+    const uuu = uu * u, ttt = tt * t;
+    return {
+      x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+      y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+    };
+  }
+
+  function moveCursorAndClick(targetBtn, onCommit) {
+    clearCursorAnimation(true);
+    if (!targetBtn) { onCommit(); return; }
+
+    const stageRect = deck.getBoundingClientRect();
+    const btnRect = targetBtn.getBoundingClientRect();
+    const dest = {
+      x: (btnRect.left - stageRect.left) + btnRect.width * 0.52 + (Math.random() * 6 - 3),
+      y: (btnRect.top - stageRect.top) + btnRect.height * 0.56 + (Math.random() * 4 - 2)
+    };
+
+    const start = (curPos.x !== null && cursorEl.classList.contains('is-visible'))
+      ? { x: curPos.x, y: curPos.y }
+      : {
+          x: Math.max(40, dest.x - stageRect.width * 0.22 + (Math.random() * 40 - 20)),
+          y: Math.min(stageRect.height - 50, dest.y + stageRect.height * 0.16 + (Math.random() * 30 - 15))
+        };
+
+    const dx = dest.x - start.x;
+    const dy = dest.y - start.y;
+    const dist = Math.hypot(dx, dy);
+    const nx = dist > 1 ? -dy / dist : 0;
+    const ny = dist > 1 ? dx / dist : 1;
+    const arcSide = (dx >= 0 ? 1 : -1) * (0.14 + Math.random() * 0.08) * Math.max(dist, 90);
+
+    const cp1 = {
+      x: start.x + dx * 0.28 + nx * arcSide,
+      y: start.y + dy * 0.28 + ny * arcSide
+    };
+    const cp2 = {
+      x: start.x + dx * 0.76 + nx * arcSide * 0.35,
+      y: start.y + dy * 0.76 + ny * arcSide * 0.35
+    };
+
+    const duration = Math.min(640, Math.max(420, 320 + dist * 0.45));
+    const t0 = performance.now();
+    cursorEl.style.transform = `translate3d(${start.x}px, ${start.y}px, 0) scale(1)`;
+    cursorEl.classList.add('is-visible');
+
+    pendingFinalize = onCommit;
+
+    function tick(now) {
+      const rawT = Math.min(1, (now - t0) / duration);
+      const eased = minJerk(rawT);
+      const pt = cubicPt(start, cp1, cp2, dest, eased);
+      const wobble = Math.sin(rawT * Math.PI * 3) * (1 - rawT) * 1.4;
+      const px = pt.x + wobble;
+      const py = pt.y - wobble * 0.6;
+      curPos = { x: px, y: py };
+      cursorEl.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1)`;
+
+      if (rawT < 1) {
+        cursorRaf = requestAnimationFrame(tick);
+      } else {
+        cursorRaf = null;
+        targetBtn.classList.add('is-hovered');
+        const tHover = setTimeout(() => {
+          cursorEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0) scale(0.82)`;
+          targetBtn.classList.add('is-pressed');
+
+          pulseEl.classList.remove('is-animating');
+          pulseEl.style.left = `${curPos.x}px`;
+          pulseEl.style.top = `${curPos.y}px`;
+          void pulseEl.offsetWidth;
+          pulseEl.classList.add('is-animating');
+
+          const fn = pendingFinalize;
+          pendingFinalize = null;
+          fn?.();
+
+          const tRelease = setTimeout(() => {
+            cursorEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0) scale(1)`;
+            targetBtn.classList.remove('is-pressed', 'is-hovered');
+            hideCursorSoon();
+          }, 110);
+          cursorTimers.push(tRelease);
+        }, 70);
+        cursorTimers.push(tHover);
+      }
+    }
+
+    cursorRaf = requestAnimationFrame(tick);
+  }
+
+  /* ---- KPI Count-up & Slide Navigation ---- */
+  let kpiAnimated = false;
+  function animateCount(el, target, prefix, suffix) {
+    let cur = 0;
+    const steps = 22;
+    const inc = target / steps;
+    const timer = setInterval(() => {
+      cur += inc;
+      if (cur >= target) {
+        el.textContent = `${prefix}${target.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'")}${suffix}`;
+        clearInterval(timer);
+      } else {
+        const rounded = Math.round(cur);
+        el.textContent = `${prefix}${rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'")}${suffix}`;
+      }
+    }, 26);
+  }
+
+  function showSlide(n, startSubStep = 0) {
+    clearCursorAnimation(false);
+    ensureCursorVisible();
+    idx = (n + slides.length) % slides.length;
+    const maxSub = parseInt(slides[idx].dataset.substeps || '1', 10) - 1;
+    subIdx = Math.max(0, Math.min(startSubStep, maxSub));
+    applySubStepInstant(idx, subIdx);
+
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+    progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    footerPage.textContent = `${String(idx + 1).padStart(2, '0')} / ${slides.length}`;
+
+    document.querySelectorAll('.bar-fill').forEach((b) => {
+      b.style.width = idx === 4 ? b.dataset.w : '0%';
+    });
+
+    if (idx !== 9) {
+      const bpmnFrame = document.getElementById('bpmnRealFrame');
+      if (bpmnFrame && bpmnFrame.getAttribute('src') !== 'about:blank') {
+        bpmnFrame.src = 'about:blank';
+      }
+    }
+    if (idx !== 10) {
+      const odooFrame = document.getElementById('odooSiteFrame');
+      if (odooFrame) {
+        odooFrame.style.display = 'none';
+        if (odooFrame.getAttribute('src') !== 'about:blank') {
+          odooFrame.src = 'about:blank';
+        }
+      }
+    }
+
+    if (idx === 12) {
+      startSlide13Loop();
+    } else {
+      stopSlide13Loop();
+    }
+
+    if (idx === 6 && !kpiAnimated) {
+      kpiAnimated = true;
+      animateCount(document.getElementById('kpiCa1'), 495035, '', ' CHF');
+      animateCount(document.getElementById('kpiNet1'), 194647, '+', ' CHF');
+      animateCount(document.getElementById('kpiNet3'), 314566, '+', ' CHF');
+    } else if (idx !== 6) {
+      kpiAnimated = false;
+    }
+  }
+
+  function stepForward() {
+    if (pendingFinalize) {
+      clearCursorAnimation(true);
+      return;
+    }
+    const maxSub = parseInt(slides[idx].dataset.substeps || '1', 10) - 1;
+    if (subIdx < maxSub) {
+      const nextSub = subIdx + 1;
+      const targetBtn = getSubButtonForStep(idx, nextSub);
+      moveCursorAndClick(targetBtn, () => {
+        subIdx = nextSub;
+        applySubStepInstant(idx, subIdx);
+      });
+    } else {
+      const nextIdx = (idx + 1) % slides.length;
+      dragSlideTransition(idx, nextIdx, 1, 0);
+    }
+  }
+
+  function stepBackward() {
+    if (pendingFinalize) {
+      clearCursorAnimation(true);
+      return;
+    }
+    if (subIdx > 0) {
+      const prevSub = subIdx - 1;
+      const targetBtn = getSubButtonForStep(idx, prevSub);
+      moveCursorAndClick(targetBtn, () => {
+        subIdx = prevSub;
+        applySubStepInstant(idx, subIdx);
+      });
+    } else {
+      const prevSlide = (idx - 1 + slides.length) % slides.length;
+      const prevMaxSub = parseInt(slides[prevSlide].dataset.substeps || '1', 10) - 1;
+      dragSlideTransition(idx, prevSlide, -1, prevMaxSub);
+    }
+  }
+
+  function handleNavKey(key, code) {
+    if (key === 'F5' || code === 'F5' || key === 'f' || key === 'F') {
+      toggleFullscreen();
+      return true;
+    }
+    if (NEXT_KEYS.has(key) || NEXT_CODES.has(code)) { stepForward(); return true; }
+    if (PREV_KEYS.has(key) || PREV_CODES.has(code)) { stepBackward(); return true; }
+    return false;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (handleNavKey(e.key, e.code)) {
+      e.preventDefault();
+    }
+  });
+
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('nexttrack', () => stepForward());
+      navigator.mediaSession.setActionHandler('previoustrack', () => stepBackward());
+    } catch (_) {}
+  }
+
+  // Galaxy Watch bezel / Bluetooth touchpad scroll support (debounced)
+  let lastWheelAt = 0;
+  document.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) < 40) return;
+    const now = Date.now();
+    if (now - lastWheelAt < 500) return;
+    lastWheelAt = now;
+    if (e.deltaY > 0) stepForward();
+    else stepBackward();
+  }, { passive: true });
+
+  window.addEventListener('message', (e) => {
+    const msg = e.data;
+    if (!msg || msg.type !== 'DECK_NAV') return;
+    handleNavKey(msg.key, msg.code);
+  });
+
+  showSlide(0, 0);
+})();
+</script>
+</body>
+</html>
